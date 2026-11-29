@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="solana-lean — the Solana Virtual Machine, rewritten in Lean, and proved.">
+  <defs>
+    <linearGradient id="solGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9945FF"/>
+      <stop offset="100%" stop-color="#14F195"/>
+      <animate attributeName="x1" values="0%;25%;0%" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="100%;125%;100%" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="18%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#9945FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#9945FF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#26263A" stroke-width="1"/>
+    </pattern>
+    <clipPath id="bannerClip"><rect x="0" y="0" width="1200" height="360" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#bannerClip)">
+    <rect width="1200" height="360" fill="#0B0B14"/>
+    <rect width="1200" height="360" fill="url(#grid)" opacity="0.5"/>
+    <rect width="1200" height="360" fill="url(#glow)"/>
+
+    <!-- light sweep -->
+    <g opacity="0.07">
+      <rect x="-360" y="-60" width="280" height="480" fill="url(#sweepGrad)" transform="skewX(-18)">
+        <animateTransform attributeName="transform" type="translate" additive="sum"
+          values="0 0; 1900 0" dur="7s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- ============ lobster ============ -->
+    <g transform="translate(215,168)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -7; 0 0" dur="4.5s" repeatCount="indefinite"/>
+        <!-- antennae -->
+        <path d="M-10,-78 Q-58,-128 -102,-118" fill="none" stroke="#14F195" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M10,-78 Q58,-128 102,-118" fill="none" stroke="#14F195" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M-16,-72 Q-70,-96 -104,-76" fill="none" stroke="#9945FF" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M16,-72 Q70,-96 104,-76" fill="none" stroke="#9945FF" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- arms -->
+        <path d="M-30,-18 L-84,-38" stroke="#9945FF" stroke-width="13" stroke-linecap="round"/>
+        <path d="M30,-18 L84,-38" stroke="#9945FF" stroke-width="13" stroke-linecap="round"/>
+        <!-- legs -->
+        <g stroke="#9945FF" stroke-width="6" stroke-linecap="round">
+          <path d="M-32,28 L-58,44"/><path d="M-34,48 L-62,62"/><path d="M-30,68 L-54,84"/>
+          <path d="M32,28 L58,44"/><path d="M34,48 L62,62"/><path d="M30,68 L54,84"/>
+        </g>
+        <!-- left claw (pincer) -->
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="0 -92 -40; -7 -92 -40; 0 -92 -40" dur="3.2s" repeatCount="indefinite"/>
+          <circle cx="-92" cy="-40" r="35" fill="#14F195"/>
+          <polygon points="-92,-40 -113,-71 -71,-71" fill="#0B0B14"/>
+          <circle cx="-92" cy="-40" r="35" fill="none" stroke="#0B0B14" stroke-opacity="0.18" stroke-width="3"/>
+        </g>
+        <!-- right claw (pincer) -->
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="0 92 -40; 7 92 -40; 0 92 -40" dur="3.2s" begin="0.4s" repeatCount="indefinite"/>
+          <circle cx="92" cy="-40" r="35" fill="#14F195"/>
+          <polygon points="92,-40 113,-71 71,-71" fill="#0B0B14"/>
+          <circle cx="92" cy="-40" r="35" fill="none" stroke="#0B0B14" stroke-opacity="0.18" stroke-width="3"/>
+        </g>
+        <!-- body -->
+        <ellipse cx="0" cy="18" rx="36" ry="62" fill="#9945FF"/>
+        <ellipse cx="0" cy="18" rx="36" ry="62" fill="none" stroke="#14F195" stroke-opacity="0.35" stroke-width="2"/>
+        <g stroke="#0B0B14" stroke-opacity="0.35" stroke-width="3">
+          <path d="M-33,2 Q0,12 33,2" fill="none"/>
+          <path d="M-35,26 Q0,36 35,26" fill="none"/>
+          <path d="M-33,50 Q0,60 33,50" fill="none"/>
+        </g>
+        <!-- tail fan -->
+        <polygon points="-26,74 0,104 26,74 12,72 0,88 -12,72" fill="#14F195"/>
+        <!-- head -->
+        <circle cx="0" cy="-46" r="27" fill="#9945FF"/>
+        <circle cx="0" cy="-46" r="27" fill="none" stroke="#14F195" stroke-opacity="0.35" stroke-width="2"/>
+        <!-- eyes -->
+        <circle cx="-10" cy="-52" r="5.5" fill="#ffffff"/>
+        <circle cx="10" cy="-52" r="5.5" fill="#ffffff"/>
+        <circle cx="-10" cy="-51" r="2.6" fill="#0B0B14"/>
+        <circle cx="10" cy="-51" r="2.6" fill="#0B0B14"/>
+      </g>
+    </g>
+
+    <!-- ============ wordmark ============ -->
+    <!-- Solana bars motif -->
+    <g transform="translate(408,58)">
+      <polygon points="0,14 34,14 44,0 10,0" fill="#9945FF"/>
+      <polygon points="0,36 34,36 44,22 10,22" fill="url(#solGrad)"/>
+      <polygon points="0,58 34,58 44,44 10,44" fill="#14F195"/>
+    </g>
+    <text x="472" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="72" font-weight="700" fill="url(#solGrad)" letter-spacing="-1">solana-lean</text>
+    <text x="410" y="168" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="27" fill="#E8E8F0">The Solana Virtual Machine, rewritten in Lean — and proved.</text>
+    <text x="410" y="204" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" fill="#9A9AB0">Executable sBPF semantics · kernel-checked theorems · a differential oracle vs LiteSVM</text>
+
+    <!-- proof check pulse -->
+    <g transform="translate(410,238)">
+      <circle cx="13" cy="0" r="13" fill="none" stroke="#14F195" stroke-width="2">
+        <animate attributeName="r" values="13;24" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="13" cy="0" r="13" fill="#14F195"/>
+      <path d="M6.5,0 L11,4.5 L20,-4.5" fill="none" stroke="#0B0B14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="36" y="6" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#14F195">kernel checked · zero sorry</text>
+    </g>
+
+    <!-- terminal bar -->
+    <g transform="translate(410,282)">
+      <rect x="0" y="0" width="730" height="46" rx="9" fill="#14141F" stroke="#26263A"/>
+      <circle cx="22" cy="23" r="6" fill="#9945FF"/>
+      <circle cx="44" cy="23" r="6" fill="#14F195" opacity="0.75"/>
+      <text x="66" y="30" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#E8E8F0">$ lake build</text>
+      <text x="216" y="30" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#14F195">Build completed successfully.</text>
+      <rect x="560" y="13" width="11" height="21" fill="#14F195">
+        <animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="#26263A" stroke-width="2"/>
+</svg>

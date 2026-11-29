@@ -6,7 +6,7 @@ Every person who lands work in this repo is recorded here — proofs, semantics,
 
 | Contributor | First contribution | Areas | Contributions |
 | --- | --- | --- | --- |
-| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes | founded the repo; Spike S1 credit program + theorems; evaluation summary |
+| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs |
 
 ## Contribution areas
 

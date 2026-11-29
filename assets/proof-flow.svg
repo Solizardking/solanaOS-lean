@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="176" viewBox="0 0 1040 176" role="img" aria-label="How a proof flows: Solana program, Lean model, Lean kernel check, sBPF ELF.">
+  <defs>
+    <linearGradient id="flowGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1040" y2="0">
+      <stop offset="0" stop-color="#9945FF"/>
+      <stop offset="1" stop-color="#14F195"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#14F195"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1038" height="174" rx="14" fill="#0B0B14" stroke="#26263A" stroke-width="2"/>
+
+  <!-- connectors: solid shaft + a pulse dot that travels the gap -->
+  <g stroke="url(#flowGrad)" stroke-width="3.5" fill="none">
+    <line x1="218" y1="82" x2="280" y2="82" marker-end="url(#arrow)"/>
+    <line x1="498" y1="82" x2="560" y2="82" marker-end="url(#arrow)"/>
+    <line x1="778" y1="82" x2="840" y2="82" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#14F195">
+    <circle cx="222" cy="82" r="4.5">
+      <animate attributeName="cx" values="222;272" dur="1.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="502" cy="82" r="4.5">
+      <animate attributeName="cx" values="502;552" dur="1.4s" begin="0.35s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.4s" begin="0.35s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="782" cy="82" r="4.5">
+      <animate attributeName="cx" values="782;832" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- box 1 -->
+  <g>
+    <rect x="16" y="40" width="200" height="84" rx="12" fill="#14141F" stroke="#9945FF" stroke-width="1.5"/>
+    <text x="116" y="76" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#E8E8F0">Solana program</text>
+    <text x="116" y="102" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5" fill="#9A9AB0">sBPF bytecode</text>
+  </g>
+
+  <!-- box 2 -->
+  <g>
+    <rect x="296" y="40" width="200" height="84" rx="12" fill="#14141F" stroke="#26263A" stroke-width="1.5"/>
+    <text x="396" y="76" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#E8E8F0">Lean model</text>
+    <text x="396" y="102" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5" fill="#9A9AB0">executable semantics</text>
+  </g>
+
+  <!-- box 3 with pulsing check -->
+  <g>
+    <rect x="576" y="40" width="200" height="84" rx="12" fill="#14141F" stroke="#14F195" stroke-width="1.5"/>
+    <text x="676" y="76" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#E8E8F0">Lean kernel</text>
+    <text x="676" y="102" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5" fill="#9A9AB0">theorems checked · 0 sorry</text>
+    <g transform="translate(762,30)">
+      <circle cx="0" cy="0" r="11" fill="none" stroke="#14F195" stroke-width="2">
+        <animate attributeName="r" values="11;20" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="0" cy="0" r="11" fill="#14F195"/>
+      <path d="M-5,0 L-1.5,3.8 L5.5,-3.8" fill="none" stroke="#0B0B14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- box 4 -->
+  <g>
+    <rect x="856" y="40" width="168" height="84" rx="12" fill="#14141F" stroke="#26263A" stroke-width="1.5"/>
+    <text x="940" y="76" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#E8E8F0">sBPF ELF</text>
+    <text x="940" y="102" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5" fill="#9A9AB0">runs in LiteSVM</text>
+  </g>
+
+  <text x="520" y="152" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14.5" fill="#9A9AB0">One artifact, three jobs: the definition runs, the tests check it, the kernel proves it.</text>
+</svg>
