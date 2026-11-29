@@ -1,0 +1,6 @@
+.lake/
+build/
+*.olean
+*.so
+*.elf
+.DS_Store
