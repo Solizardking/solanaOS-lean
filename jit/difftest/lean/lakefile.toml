@@ -1,0 +1,14 @@
+name = "jit-difftest"
+version = "0.1.0"
+defaultTargets = ["jit-difftest"]
+
+# Path dependency on the pinned upstream checkout (see ../../PINNED.md).
+# The harness is a test tool, not part of solana-lean's verified core:
+# the core stays dependency-free; this project builds only after ../fetch.sh.
+[[require]]
+name = "lean-svm-jit"
+path = "../../.deps/lean-svm-jit"
+
+[[lean_exe]]
+name = "jit-difftest"
+root = "Main"

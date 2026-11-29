@@ -1,0 +1,15 @@
+[package]
+name = "jit-difftest-rust"
+version = "0.1.0"
+edition = "2021"
+description = "solana-lean JIT-track differential harness (Rust side): executes a pinned lean-svm program through the zero-dependency lean-svm-jit engine and prints observable results for comparison with the Lean semantics."
+license = "Apache-2.0"
+
+# Zero-dependency core only: default features (the LiteSVM-compat API and its
+# Solana SDK crates) stay OFF, matching the harness's zero-dep discipline.
+[dependencies]
+lean-svm-jit = { path = "../../.deps/lean-svm-jit/crates/lean-svm-jit", default-features = false }
+
+[[bin]]
+name = "jit-difftest-rust"
+path = "src/main.rs"

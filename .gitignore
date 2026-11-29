@@ -4,3 +4,8 @@ build/
 *.so
 *.elf
 .DS_Store
+
+# JIT track: pinned upstream checkouts and harness build artifacts
+jit/.deps/
+jit/difftest/rust/target/
+jit/difftest/rust/Cargo.lock
