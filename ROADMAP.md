@@ -23,8 +23,12 @@ The rewrite proceeds in phases. Each phase lands as code + proofs in this repo; 
 
 ## Phase 3 — JIT verification track
 
-- Align with the verified-JIT work in `aeyakovenko/lean-svm-jit` (sBPF v0..v3 → x86-64, zero UB)
-- Goal: the semantics in this repo and the JIT's source semantics provably agree, so a compiled program inherits the model's theorems
+Builds on Anatoly Yakovenko's `aeyakovenko/lean-svm-jit` (first published 2026-11-29; our evaluation: [docs/JIT-EVAL.md](docs/JIT-EVAL.md), track page: [docs/JIT.md](docs/JIT.md)). Upstream is the reference implementation line — a Lean-4-verified sBPF v0..v3 → x86-64 JIT (0 `sorry`, 0 custom axioms), a self-compiled zero-dependency `libleansvm_jit.so`, and a zero-dependency Rust engine that drops in for LiteSVM. This repo does not re-implement it; it pins it, tests it, and proves against it.
+
+- **Pin + conformance:** `jit/PINNED.md` records the exact upstream commits for `lean-svm` and `lean-svm-jit`; `jit/fetch.sh` reproduces the checkouts. Upstream's conformance oracle digests (Lean JIT vs Rust JIT byte equality) are re-run here on every pin bump.
+- **Differential oracle over JIT output:** `jit/difftest/` executes real programs (upstream's Counter first) through the executable semantics and through the natively executing JIT engine and compares observable results — exit code, return value, post-execution account data. A divergence is a bug in the semantics, the JIT, or the harness, and lands here as a minimized regression case.
+- **Semantics agreement:** the semantics in this repo and the JIT's source semantics (`SbpfSem.lean`) provably agree, so a compiled program inherits the model's theorems. Until Phase 0 semantics land, the harness uses upstream's semantics as the labelled reference.
+- **Verified programs through the JIT:** Phase 2 examples (credit first) are compiled by `lean-svm` and run through the JIT under the same harness — proved in Lean, differentially tested in native code.
 
 ## Phase 4 — Validator integration spikes
 

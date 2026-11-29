@@ -72,7 +72,7 @@ The full roadmap is in [ROADMAP.md](ROADMAP.md). In short: **Phase 0** semantics
 This effort stands on, and aims to interoperate with:
 
 - **[aeyakovenko/lean-svm](https://github.com/aeyakovenko/lean-svm)** — Anatoly Yakovenko's executable SVM model in Lean; the starting point our example programs are written against
-- **[aeyakovenko/lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)** — a formally verified sBPF → x86-64 JIT compiler and drop-in LiteSVM replacement
+- **[aeyakovenko/lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)** — a formally verified sBPF → x86-64 JIT compiler and drop-in LiteSVM replacement; this repo's Phase 3 track pins it, evaluates it, and differentially tests it — see [docs/JIT.md](docs/JIT.md)
 - **[Solizardking/lean-solana-client](https://github.com/Solizardking/lean-solana-client)** — a full Solana client in Lean, with five live proof-of-concept apps (perps, x402 payments, compressed airdrop, AMM with proven safety theorems, swap router) at [clawdcompute.us/lean/poc](https://clawdcompute.us/lean/poc/)
 
 This repo is the community coordination and implementation home for the VM rewrite itself — semantics, proofs, oracle, and examples. It is not a fork of any of the above.
