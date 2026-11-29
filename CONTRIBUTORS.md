@@ -6,7 +6,14 @@ Every person who lands work in this repo is recorded here — proofs, semantics,
 
 | Contributor | First contribution | Areas | Contributions |
 | --- | --- | --- | --- |
-| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs |
+| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs, jit | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs; Phase 3 JIT track: lean-svm-jit pin + evaluation + differential harness |
+
+Upstream work this repo builds on (credited, not contributors — their code is
+referenced at pinned commits, never vendored): **Anatoly Yakovenko**
+([@aeyakovenko](https://github.com/aeyakovenko)) — author of
+[lean-svm](https://github.com/aeyakovenko/lean-svm) (the compiler our examples
+are written against) and [lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)
+(the verified JIT behind the Phase 3 track).
 
 ## Contribution areas
 
