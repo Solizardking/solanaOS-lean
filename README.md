@@ -66,7 +66,7 @@ This repo doesn't start from zero. It grows out of [**lean-solana-client**](http
 
 ## Roadmap (summary)
 
-The full roadmap is in [ROADMAP.md](ROADMAP.md). In short: **Phase 0** semantics skeleton (machine state, instruction decoding, step function, unit proofs) → **Phase 1** the verified differential oracle against LiteSVM → **Phase 2** verified example programs (credit is seeded; counter and AMM next) → **Phase 3** JIT verification track, aligning the semantics with the verified sBPF → x86-64 JIT → **Phase 4** validator integration spikes (verified preconfirmation, differential fuzzing as a service). Non-goals: replacing Agave, and proving all of Solana at once.
+The full roadmap is in [ROADMAP.md](ROADMAP.md). In short: **Phase 0** semantics skeleton (machine state, instruction decoding, step function, unit proofs) → **Phase 1** the verified differential oracle against LiteSVM → **Phase 2** verified example programs (credit is seeded; counter and AMM next) → **Phase 3** JIT verification track, aligning the semantics with the verified sBPF → x86-64 JIT → **Phase 4** validator integration spikes (verified preconfirmation, differential fuzzing as a service) → **Phase 5** a lattice & post-quantum formal-math study track, pinning Anthropic's `formal-math` lattices project — see [docs/LATTICES.md](docs/LATTICES.md). Non-goals: replacing Agave, and proving all of Solana at once.
 
 ## Related work (credit where due)
 
@@ -74,6 +74,7 @@ This effort stands on, and aims to interoperate with:
 
 - **[aeyakovenko/lean-svm](https://github.com/aeyakovenko/lean-svm)** — Anatoly Yakovenko's executable SVM model in Lean; the starting point our example programs are written against
 - **[aeyakovenko/lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)** — a formally verified sBPF → x86-64 JIT compiler and drop-in LiteSVM replacement; this repo's Phase 3 track pins it, evaluates it, and differentially tests it — see [docs/JIT.md](docs/JIT.md)
+- **[anthropics/formal-math](https://github.com/anthropics/formal-math)** — Anthropic's machine-checked Lean 4 formalizations; this repo's Phase 5 track pins its `lattices/` subproject (four papers on lattice problems and lattice-based cryptography), reproduces its checks, and studies its statements — see [docs/LATTICES.md](docs/LATTICES.md)
 - **[Solizardking/lean-solana-client](https://github.com/Solizardking/lean-solana-client)** — a full Solana client in Lean, with five live proof-of-concept apps (perps, x402 payments, compressed airdrop, AMM with proven safety theorems, swap router) at [clawdcompute.us/lean/poc](https://clawdcompute.us/lean/poc/)
 
 This repo is the community coordination and implementation home for the VM rewrite itself — semantics, proofs, oracle, and examples. It is not a fork of any of the above.

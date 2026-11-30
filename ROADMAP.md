@@ -36,6 +36,14 @@ Builds on Anatoly Yakovenko's `aeyakovenko/lean-svm-jit` (first published 2026-1
 - Differential fuzzing as a validator-side service: candidate blocks executed in both Agave and the Lean model, divergences flagged pre-vote
 - Explicitly experimental — spikes report measurements, not promises
 
+## Phase 5 — Lattice & post-quantum formal-math track
+
+A study track alongside the VM work, not part of the verified core. Anthropic's `formal-math` lattices project (published 2026-11-30) formalizes four papers on lattice problems and lattice-based cryptography in Lean 4 — the hardness results underneath the post-quantum standards (ML-KEM, ML-DSA) that chains will eventually migrate to. Track page: [docs/LATTICES.md](docs/LATTICES.md); pin record: [lattices/PINNED.md](lattices/PINNED.md).
+
+- **Pin + reproduce:** the upstream project is pinned at an exact commit and fetched by `lattices/fetch.sh`; its own checks (`lake build`, axiom print, Comparator + `nanoda` replay) are re-run on suitable hardware and reported, never asserted.
+- **Statement reading:** the trusted layer (`CryptoDefs`, `PaperDefs`, `PaperDetails`, `ConsistencyDefs`) is read closely, with plain-English restatements in the track page and a public explainer at [clawdcompute.us/math](https://clawdcompute.us/math).
+- **Sized claims:** the results are asymptotic and, per upstream, not practical for ML-KEM / ML-DSA parameter sets. This track studies machine-checked hardness results; it claims nothing about the security of any deployed scheme.
+
 ## Non-goals
 
 - Replacing Agave. The production validator is Rust and stays Rust; this repo gives it a formal counterpart.

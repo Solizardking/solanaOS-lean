@@ -7,5 +7,8 @@ build/
 
 # JIT track: pinned upstream checkouts and harness build artifacts
 jit/.deps/
+
+# Lattices track: pinned upstream checkout
+lattices/.deps/
 jit/difftest/rust/target/
 jit/difftest/rust/Cargo.lock
