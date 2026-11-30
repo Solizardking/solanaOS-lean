@@ -34,6 +34,7 @@ Early and open. What exists today:
 - **Roadmap** — [ROADMAP.md](ROADMAP.md): semantics skeleton → differential oracle → verified programs → JIT verification track → validator integration spikes
 - **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`) and no-double-redeem theorems, validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
 - **Evaluation notes** — [docs/EVAL-SUMMARY.md](docs/EVAL-SUMMARY.md): what we measured building Lean SVM code on real hardware — build times, ELF parity with upstream examples, and the honest limits (Nat→u64 lowering, model scope)
+- **Specification** — [SPEC.md](SPEC.md): SPEC v0.1 (draft) — the normative model, the conformance bar, and the proof bar for building a conforming client against this repo's semantics
 
 ## Onboarding: how our Lean client was built — and how it works
 
