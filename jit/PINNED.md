@@ -22,12 +22,15 @@ successor note.
   script keeps the dependency *visible and deliberate*: nothing builds against
   upstream unless a human ran `fetch.sh` and the pin in this file says which
   commit they got.
-- **License hygiene.** `lean-svm` is Apache-2.0 with the license text in-repo.
-  `lean-svm-jit` currently has **no `LICENSE` file** (its Rust crate's
-  `Cargo.toml` declares `license = "Apache-2.0"`, but the Lean sources carry
-  no license text). Referencing and building upstream in place is unaffected;
-  copying its code into this repo is not something we do until the license
-  text lands upstream. See [docs/JIT.md](../docs/JIT.md#license-and-attribution).
+- **License hygiene.** Both upstreams are Apache-2.0. `lean-svm` carries
+  the license text in-repo. `lean-svm-jit` gained its `LICENSE` file
+  upstream in `f98c548`, after our pinned commit `e87de67e` — the pinned
+  snapshot predates the license text (its Rust crate's `Cargo.toml`
+  declares `license = "Apache-2.0"`). Referencing and building upstream in
+  place is unaffected; we do not copy its code into this repo regardless —
+  if vendoring ever happens, it carries the upstream `LICENSE` and
+  attribution verbatim and marks vendored paths clearly. See
+  [docs/JIT.md](../docs/JIT.md#license-and-attribution).
 - **Churn.** Both repos are days old and moving daily. Exact-commit pins are
   how a young upstream stays a stable foundation instead of a moving target.
 

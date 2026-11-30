@@ -86,11 +86,12 @@ jit/difftest/run.sh
 ## License and attribution
 
 `lean-svm` ships the Apache-2.0 license text and is used under it.
-`lean-svm-jit` currently has **no `LICENSE` file** in the repo; its Rust
-crate's `Cargo.toml` declares `license = "Apache-2.0"`. Until upstream adds
-the license text, we treat the JIT sources as reference-only: we pin, fetch,
-build, and test against them, but we do **not** copy them into this repo. If
-that changes, vendoring will still carry the upstream `LICENSE` and attribution
-verbatim and mark vendored paths clearly. Everything in `jit/` that is ours —
+`lean-svm-jit` is likewise Apache-2.0: upstream added the `LICENSE` file in
+`f98c548`, after our pinned commit `e87de67e` — the pinned snapshot itself
+predates the license text (its Rust crate's `Cargo.toml` already declared
+`license = "Apache-2.0"`). We pin, fetch, build, and test against the JIT
+sources, but we do **not** copy them into this repo; if vendoring ever
+happens, it will carry the upstream `LICENSE` and attribution verbatim and
+mark vendored paths clearly. Everything in `jit/` that is ours —
 the harness, the pins, these docs — is this repo's own work under this repo's
 Apache-2.0 license.

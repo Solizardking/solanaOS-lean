@@ -34,6 +34,8 @@ Two small things we noticed while integrating, offered in the same spirit:
 - The repo has no `LICENSE` file yet (the Rust crate's `Cargo.toml` declares
   Apache-2.0). We're referencing rather than vendoring until the text lands —
   adding it would make downstream reuse unambiguous.
+  *(Resolved after drafting: upstream added the Apache-2.0 `LICENSE` file in
+  `f98c548`.)*
 - Our harness mirrors `serialize_parameters` byte-for-byte on the Lean side;
   if that layout ever changes, a note in the changelog would save us a
   debugging session. Happy to send a PR exposing the layout constants if

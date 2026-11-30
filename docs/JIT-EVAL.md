@@ -93,11 +93,13 @@ Subject: `aeyakovenko/lean-svm-jit` @
   commits landed the same day, single author, no releases, no tags.
   Expect the surface to move; that is what the pin in `jit/PINNED.md` is
   for. **(measured)**
-- **No `LICENSE` file.** The Rust crate's `Cargo.toml` declares
-  `license = "Apache-2.0"`, but the repo carries no license text and the
-  Lean sources carry no license headers (the sibling `lean-svm` ships the
-  full Apache-2.0 text). Until upstream adds it, we reference and build —
-  we do not vendor. **(measured)**
+- **License text landed after the pin.** At evaluation time the repo
+  carried no `LICENSE` file: the Rust crate's `Cargo.toml` declared
+  `license = "Apache-2.0"`, but there was no license text and the Lean
+  sources carry no license headers (the sibling `lean-svm` ships the full
+  Apache-2.0 text). Upstream has since added the `LICENSE` file in
+  `f98c548`, after our pinned commit `e87de67e`. We reference and build —
+  we do not vendor. **(measured; updated 2026-11-30)**
 - **`bv_decide` native axioms in the encoder chain.** "0 custom axioms"
   holds in the sense that matters most — no `sorryAx`, no hand-declared
   axioms (and upstream's CI checks exactly that). But
