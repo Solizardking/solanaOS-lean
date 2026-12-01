@@ -8,7 +8,9 @@ package «solana-os-lean»
     module in `Poc/` with its own demo executable, a static front end
     in `poc/web/`, and a build + verification report in `docs/`. -/
 
-lean_lib Poc
+@[default_target]
+lean_lib Poc where
+  globs := #[.submodules `Poc]
 
 lean_exe «poc-perps» where
   root := `Poc.Perps
