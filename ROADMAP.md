@@ -18,6 +18,7 @@ The rewrite proceeds in phases. Each phase lands as code + proofs in this repo; 
 ## Phase 2 — Verified example programs
 
 - Port small real programs to the model: counter, AMM, credit (one already seeded in `examples/credit/`)
+- The current worked set is the nine-app PoC library in `Poc/` (perps, x402, compressed airdrop, AMM, swap router, dark pool, attestations, tokenized equities, p-token) — application-level models with kernel-checked theorems, published 2026-12-01; see `poc/README.md`
 - Prove the properties users actually care about: conservation of funds, access control, no double-redemption, invariant preservation across every instruction
 - Honest scoping rule: theorems cover the model's accounting steps; SPL/Agave internals are covered by the oracle (Phase 1), not by pretending to re-prove them
 
@@ -31,6 +32,8 @@ Builds on Anatoly Yakovenko's `aeyakovenko/lean-svm-jit` (first published 2026-1
 - **Verified programs through the JIT:** Phase 2 examples (credit first) are compiled by `lean-svm` and run through the JIT under the same harness — proved in Lean, differentially tested in native code.
 
 ## Phase 4 — Validator integration spikes
+
+- Consensus accuracy note: TowerBFT was retired on mainnet on 2026-10-21 (epoch 1064) when Alpenglow's Votor activated — votes are now off-chain, BLS-aggregated certificates (80%/60% thresholds). The Lean client's tower / vote-account model is therefore the **legacy** model, kept and labelled as such; **Votor is the successor research direction** — a formal model of its certificate aggregation is future work, not something this repo has today.
 
 - Verified preconfirmation: optimistic execution checked against the Lean semantics before finalization
 - Differential fuzzing as a validator-side service: candidate blocks executed in both Agave and the Lean model, divergences flagged pre-vote

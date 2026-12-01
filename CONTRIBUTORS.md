@@ -6,10 +6,12 @@ Every person who lands work in this repo is recorded here — proofs, semantics,
 
 | Contributor | First contribution | Areas | Contributions |
 | --- | --- | --- | --- |
-| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs, jit | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs; Phase 3 JIT track: lean-svm-jit pin + evaluation + differential harness |
+| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs, jit, PoC library | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs; Phase 3 JIT track: lean-svm-jit pin + evaluation + differential harness; the nine-PoC proven app library (`Poc/` + front ends + reports), SPEC v0.1, lattices study track |
 
 Upstream work this repo builds on (credited, not contributors — their code is
-referenced at pinned commits, never vendored): **Anatoly Yakovenko**
+referenced at pinned commits, never vendored): **[Anza](https://github.com/anza-xyz)**
+— Agave, the Pinocchio framework, and p-token (SIMD-0266), the program our
+p-token PoC specifies; and **Anatoly Yakovenko**
 ([@aeyakovenko](https://github.com/aeyakovenko)) — author of
 [lean-svm](https://github.com/aeyakovenko/lean-svm) (the compiler our examples
 are written against) and [lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)

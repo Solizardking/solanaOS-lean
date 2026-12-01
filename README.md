@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Solizardking/solana-lean"><img src="https://img.shields.io/badge/GitHub-Solizardking%2Fsolana--lean-9945FF?logo=github&logoColor=white" alt="GitHub repo"></a>
+  <a href="https://github.com/Solizardking/solanaOS-lean"><img src="https://img.shields.io/badge/GitHub-Solizardking%2FsolanaOS--lean-9945FF?logo=github&logoColor=white" alt="GitHub repo"></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.36.0-14F195" alt="Lean toolchain v4.36.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-brightgreen" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/verified%20core-0%20sorry-14F195" alt="Verified core: zero sorry">
@@ -35,6 +35,25 @@ Early and open. What exists today:
 - **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`) and no-double-redeem theorems, validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
 - **Evaluation notes** — [docs/EVAL-SUMMARY.md](docs/EVAL-SUMMARY.md): what we measured building Lean SVM code on real hardware — build times, ELF parity with upstream examples, and the honest limits (Nat→u64 lowering, model scope)
 - **Specification** — [SPEC.md](SPEC.md): SPEC v0.1 (draft) — the normative model, the conformance bar, and the proof bar for building a conforming client against this repo's semantics
+- **A nine-app proven PoC library** — [`Poc/`](Poc/) + [`poc/`](poc/): nine Solana applications modeled in pure Lean with kernel-checked theorems and runnable demos (196 theorems across the theorem-bearing modules, zero `sorry`, every demo green) — the showcase is below
+
+## The nine PoCs — proven Solana apps in pure Lean
+
+Nine applications, each one a Lean module in [`Poc/`](Poc/), a runnable demo, a static front end in [`poc/web/`](poc/web/), and a live page. The Lean binaries are the source of truth; the pages mirror the arithmetic so you can poke at them. Build everything with `lake build`, run a demo with `./.lake/build/bin/poc-<name>`. Full documentation: [poc/README.md](poc/README.md); build + verification reports for the four newest are in [`docs/`](docs/).
+
+| PoC | What it proves / does | Theorems | Demo | Live |
+| --- | --- | ---: | ---: | --- |
+| **Perps paper desk** | Pure state-machine perps desk (paper only — no wallets, no signing); live Imperial × Phoenix marks can be fed into the desk | 3 | 14/14 | [perps](https://clawdcompute.us/lean/poc/perps) |
+| **x402 pay-per-call** | The x402 protocol core as pure functions; the Lean payment header is byte-identical to the reference Python client's | executable checks | 14/14 | [x402](https://clawdcompute.us/lean/poc/x402) |
+| **Compressed airdrop** | Recipient accounting + Merkle commitment with inclusion proofs on a pure-Lean SHA-256; example root independently recomputed in Python | executable checks | 14/14 | [airdrop](https://clawdcompute.us/lean/poc/airdrop) |
+| **AMM** | Constant-product pool whose safety is proved in full generality: `swap_k_nondecreasing`, a swap can never drain the pool, payouts never exceed reserves | 7 | 14/14 | [amm](https://clawdcompute.us/lean/poc/amm) |
+| **Swap router** | Direct vs two-hop quotes, exact-out inversion, slippage/deadline/zero-amount guards | executable checks | 9/9 | [swap](https://clawdcompute.us/lean/poc/swap) |
+| **Dark pool** | Commit → match → settle hidden-order ledger: orders are hash commitments, settlement is gated on reveals opening them | 91 | 22/22 | [darkpool](https://clawdcompute.us/lean/poc/darkpool) |
+| **Attestations** | The Solana Attestation Service rewritten in Lean, updated for dark DeFi: on-chain records store only SHA-256 commitments, selective disclosure, one-show nullifier presentations | 31 | 20/20 | [attestations](https://clawdcompute.us/lean/poc/attestations) |
+| **RWA — tokenized equities** | Sunrise-issued tokenized equities (Backpack Securities): the issuer fingerprint that excludes xStocks, the backing law `supply ≤ custody`, and a cross-venue quote gate. Custody is modeled, not custodian-read; demo prices are labelled SAMPLE | 16 | 23/23 | [rwa](https://clawdcompute.us/lean/poc/rwa) |
+| **p-token** | A kernel-checked **specification of [Anza](https://github.com/anza-xyz)'s p-token** (SIMD-0266) — their Pinocchio rewrite of SPL Token, live on mainnet at the same program id: the full core instruction set plus `batch`, `withdrawExcessLamports`, `unwrapLamports`. A specification *of* their semantics — not a deployable ELF, and not a proof about Anza's binary | 48 | 54/54 | [ptoken](https://clawdcompute.us/lean/poc/ptoken) |
+
+The RWA registry (AAPL, NVDA, TSLA, SPY, QQQ — real mints, real supply) also feeds the fleet's market snapshot API: [clawdcompute.us/api/market-snapshot](https://clawdcompute.us/api/market-snapshot).
 
 ## Onboarding: how our Lean client was built — and how it works
 
@@ -46,7 +65,7 @@ This repo doesn't start from zero. It grows out of [**lean-solana-client**](http
 
 **Crypto in pure Lean, dispatched by CPUID.** SHA-256 / SHA-512 / ed25519 on ByteArray, plus X25519, HMAC/HKDF and AES-128-GCM. SIMD paths (SHA-NI SHA-256, AVX-512-IFMA ed25519 field multiply, VAES AES-GCM) are probed by CPUID at runtime with scalar fallbacks kept and forced-path tested. Correctness is vector-checked (FIPS 180-4, RFC 8032, cross-checked against libsodium); speed still trails openssl/libsodium, and the repo says so, with numbers.
 
-**Real protocol stack.** A QUIC + TLS 1.3 client in pure Lean — RFC 9001 Appendix A packet protection byte-exact, interop with aioquic, quinn and Agave — and a TPU client: Lean-signed transfers landed 10/10 on a local Agave test validator. On top of that: a gossip spy node in pure Lean (signed PullRequests, byte-exact bincode parsing of CrdsData, every record's signature verified with the repo's own ed25519) and a voting slice (byte-exact VoteStateUpdate encoder + signed vote transaction, vectors 3/3).
+**Real protocol stack.** A QUIC + TLS 1.3 client in pure Lean — RFC 9001 Appendix A packet protection byte-exact, interop with aioquic, quinn and Agave — and a TPU client: Lean-signed transfers landed 10/10 on a local Agave test validator. On top of that: a gossip spy node in pure Lean (signed PullRequests, byte-exact bincode parsing of CrdsData, every record's signature verified with the repo's own ed25519) and a voting slice (byte-exact VoteStateUpdate encoder + signed vote transaction, vectors 3/3). One accuracy note on that slice: it models the Tower-era vote format — TowerBFT was retired on mainnet on 2026-10-21 (epoch 1064) when Alpenglow's Votor activated, so read the tower/vote work as the legacy model; Votor is the successor research direction (see [ROADMAP.md](ROADMAP.md), Phase 4).
 
 **The honest limits** (the client repo documents them all): the arena allocator never frees, crypto is unaudited and not for real keys, networking is loopback-tested only, and **Phase 4 — replay, the SVM, the accounts DB — is still pending**. That pending phase is exactly where this repo picks up: the SVM, specified and proved, in the open. Start at the client's [README](https://github.com/Solizardking/lean-solana-client#readme) and its phase docs (PHASE0 → PHASE5) for the full build log, benchmarks and evidence.
 
@@ -55,18 +74,27 @@ This repo doesn't start from zero. It grows out of [**lean-solana-client**](http
 [**clawdcompute.us/lean**](https://clawdcompute.us/lean) is the public front door for all of this — the explainer, the live demos, and this rewrite:
 
 - **The Lean explainer** — why a Solana client and VM in Lean, how `lsc` works, and the phase-by-phase progress of the client, with the real benchmark numbers (the same dashboard technology as the client repo's live demo, where the actual `lsc`-compiled binaries run next to C / openssl / libsodium baselines and every number on the page is parsed from a line a process printed that session — nothing hardcoded).
-- **Five live PoCs** at [/lean/poc](https://clawdcompute.us/lean/poc/) — interactive front ends for five Solana apps modeled in pure Lean (the Lean binaries are the source of truth; each page mirrors the Lean arithmetic so you can poke at it):
+- **Nine live PoCs** at [/lean/poc](https://clawdcompute.us/lean/poc/) — interactive front ends for the nine Solana apps in this repo's [`Poc/`](Poc/) library (the Lean binaries are the source of truth; each page mirrors the Lean arithmetic so you can poke at it):
   - [**Perps paper desk**](https://clawdcompute.us/lean/poc/perps) — a pure state-machine perps desk (paper only: no wallets, no signing) with proven PnL theorems — and a live-data panel pulling real Imperial × Phoenix market data (Phoenix venue mid, funding, bid/ask, max leverage; Imperial router volume and open interest) that can feed live marks into the desk.
   - [**x402 pay-per-call**](https://clawdcompute.us/lean/poc/x402) — the x402 protocol core as pure functions: challenge construction, pure-Lean base64, payload validation; the Lean payment header is byte-identical to the reference Python client's.
   - [**Compressed airdrop**](https://clawdcompute.us/lean/poc/airdrop) — recipient accounting plus a Merkle commitment with inclusion proofs, built on a pure-Lean SHA-256; the example root is independently recomputed in Python and matches.
   - [**AMM**](https://clawdcompute.us/lean/poc/amm) — a constant-product pool whose safety is *proved in full generality*: `swap_k_nondecreasing` (fees and rounding only grow k), a swap can never drain the pool, payouts never exceed reserves — zero `sorry`.
   - [**Swap router**](https://clawdcompute.us/lean/poc/swap) — direct vs two-hop quotes, exact-out inversion (the smallest input that reaches a target output), and slippage/deadline/zero-amount guards.
+  - [**Dark pool**](https://clawdcompute.us/lean/poc/darkpool) — commit → match → settle replay of the hidden-order ledger, with the proved-invariant list labelled proved / assumption / not modeled.
+  - [**Attestations**](https://clawdcompute.us/lean/poc/attestations) — the Solana Attestation Service in Lean, updated for dark DeFi: commitment-only on-chain records, selective disclosure, one-show nullifiers.
+  - [**RWA — tokenized equities**](https://clawdcompute.us/lean/poc/rwa) — Sunrise × Backpack tokenized equities: issuer fingerprint, the `supply ≤ custody` backing law, and the quote gate, over a registry of five real assets.
+  - [**p-token**](https://clawdcompute.us/lean/poc/ptoken) — the proven specification of Anza's p-token semantics (see the showcase above), with the real 54/54 demo transcript.
+- **Market snapshot API** — [clawdcompute.us/api/market-snapshot](https://clawdcompute.us/api/market-snapshot): one JSON document aggregating the fleet's own backend surface with public market data — prices, perps, DEX, and the tokenized-equities registry from the RWA PoC (Sunrise supply + Backpack perp deviation).
 - **Sub-millisecond preconfirmation, honestly scoped** — a design for sub-ms *optimistic* preconfirmation on a 200-peer Lean-client test cluster (design only, numbers labelled measured / premise / vendor — [the spec](https://github.com/Solizardking/lean-solana-client/blob/master/SUBMS-PRECONFIRM.md)).
-- **This repo, live** — the /lean page carries a live feed of solana-lean's commits and open issues, so the community rewrite's progress shows up where the client story is told. Land a PR here and it flows onto the page.
+- **This repo, live** — the /lean page carries a live feed of solanaOS-lean's commits and open issues, so the community rewrite's progress shows up where the client story is told. Land a PR here and it flows onto the page.
 
 ## Roadmap (summary)
 
 The full roadmap is in [ROADMAP.md](ROADMAP.md). In short: **Phase 0** semantics skeleton (machine state, instruction decoding, step function, unit proofs) → **Phase 1** the verified differential oracle against LiteSVM → **Phase 2** verified example programs (credit is seeded; counter and AMM next) → **Phase 3** JIT verification track, aligning the semantics with the verified sBPF → x86-64 JIT → **Phase 4** validator integration spikes (verified preconfirmation, differential fuzzing as a service) → **Phase 5** a lattice & post-quantum formal-math study track, pinning Anthropic's `formal-math` lattices project — see [docs/LATTICES.md](docs/LATTICES.md). Non-goals: replacing Agave, and proving all of Solana at once.
+
+## Acknowledgments — standing on Anza's work
+
+Most of what this repo specifies only exists because **[Anza](https://github.com/anza-xyz)** built it and put it in the open: **Agave**, the production validator our semantics are measured against; **Pinocchio**, their zero-dependency framework for Solana programs; and **p-token** (SIMD-0266), their Pinocchio rewrite of SPL Token that now runs on mainnet at the original Tokenkeg program id. Our p-token PoC is a proven specification *of their program's semantics* — the lineage runs their code → our model → kernel-checked theorems, and the credit for the technology itself is entirely theirs. The same goes for the SVM and sBPF themselves: we write specifications and proofs about Anza's machine, in the open, because they built it in the open. Thank you — this repo is downstream of that work, and says so.
 
 ## Related work (credit where due)
 
@@ -75,7 +103,7 @@ This effort stands on, and aims to interoperate with:
 - **[aeyakovenko/lean-svm](https://github.com/aeyakovenko/lean-svm)** — Anatoly Yakovenko's executable SVM model in Lean; the starting point our example programs are written against
 - **[aeyakovenko/lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit)** — a formally verified sBPF → x86-64 JIT compiler and drop-in LiteSVM replacement; this repo's Phase 3 track pins it, evaluates it, and differentially tests it — see [docs/JIT.md](docs/JIT.md)
 - **[anthropics/formal-math](https://github.com/anthropics/formal-math)** — Anthropic's machine-checked Lean 4 formalizations; this repo's Phase 5 track pins its `lattices/` subproject (four papers on lattice problems and lattice-based cryptography), reproduces its checks, and studies its statements — see [docs/LATTICES.md](docs/LATTICES.md)
-- **[Solizardking/lean-solana-client](https://github.com/Solizardking/lean-solana-client)** — a full Solana client in Lean, with five live proof-of-concept apps (perps, x402 payments, compressed airdrop, AMM with proven safety theorems, swap router) at [clawdcompute.us/lean/poc](https://clawdcompute.us/lean/poc/)
+- **[Solizardking/lean-solana-client](https://github.com/Solizardking/lean-solana-client)** — a full Solana client in Lean, where the nine-PoC library above was built before being published here, live at [clawdcompute.us/lean/poc](https://clawdcompute.us/lean/poc/)
 
 This repo is the community coordination and implementation home for the VM rewrite itself — semantics, proofs, oracle, and examples. It is not a fork of any of the above.
 
