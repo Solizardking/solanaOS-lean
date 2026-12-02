@@ -1,6 +1,6 @@
-# PoC apps — nine Solana proof-of-concepts in pure Lean
+# PoC apps — ten Solana proof-of-concepts in pure Lean
 
-Branch `poc-apps`. Nine small applications written in standard Lean 4
+Branch `poc-apps`. Ten small applications written in standard Lean 4
 against this repo's own stack and conventions (PASS/FAIL check lines,
 honest numbers, limitations stated up front). The Python PoCs that used
 to live in `~/workspace/poc-apps/` were the behavior spec for two of
@@ -11,7 +11,7 @@ Build and run:
 ```bash
 export PATH="$HOME/.elan/bin:$PATH"
 lake build            # also still builds lsc itself — nothing else broke
-lake build poc-perps poc-x402 poc-airdrop poc-amm poc-swap poc-darkpool poc-attestations poc-rwa poc-ptoken
+lake build poc-perps poc-x402 poc-airdrop poc-amm poc-swap poc-darkpool poc-attestations poc-rwa poc-ptoken poc-amm-cpi
 ./.lake/build/bin/poc-perps demo
 ./.lake/build/bin/poc-x402 demo
 ./.lake/build/bin/poc-airdrop test
@@ -21,11 +21,12 @@ lake build poc-perps poc-x402 poc-airdrop poc-amm poc-swap poc-darkpool poc-atte
 ./.lake/build/bin/poc-attestations
 ./.lake/build/bin/poc-rwa
 ./.lake/build/bin/poc-ptoken
+./.lake/build/bin/poc-amm-cpi
 ```
 
-Verified 2026-12-01 on this machine: full `lake build` green, all
-nine binaries exit 0, check counts **14/14, 14/14, 14/14, 14/14,
-9/9, 22/22, 20/20, 23/23, 54/54** (in the order below), zero
+Verified 2026-12-02 on this machine: full `lake build` green, all
+ten binaries exit 0, check counts **14/14, 14/14, 14/14, 14/14,
+9/9, 22/22, 20/20, 23/23, 54/54, 21/21** (in the order below), zero
 `sorry` anywhere under `Poc/`, and
 `proofs/DarkPoolInvariants.lean` kernel-checks clean against
 `Poc/DarkPool.lean`.
@@ -126,6 +127,48 @@ where Lean earns its keep:
 - The demo driver is `Poc.Amm.demoMain`, reached through the thin
   `Poc.AmmExe` exe root, so importing `Poc.Amm` never collides with
   another module's `main`.
+
+## 4b. AMM CPI isolation — `Poc/AmmCpi.lean`
+
+An extension of the AMM PoC (not a standalone app): a
+specification of the `transferChecked` CPI the AMM invokes against its
+token accounts, adapted from toly's lean-svm Milestone 3
+(`LeanSVM/Verify/Cpi.lean`, commit `f57d3edc`) to this repo's abstract
+state model. No `WorldTrace` / `VaultLedgerTrace` port — that follows
+only if ordered.
+
+- **Proven in full generality** (zero `sorry`):
+  - `transferChecked_no_write_outside` — a successful call leaves
+    every account other than source/destination untouched (the
+    caller-frame preservation analog).
+  - `transferChecked_src_balance` / `transferChecked_dst_balance` —
+    exact debit / exact credit.
+  - `transferChecked_conserves` — the moved amount is conserved
+    across the two accounts.
+  - `transferChecked_auth_gate` — only the source owner may move
+    funds; a wrong signer rejects.
+  - `transferChecked_self_noop` — a self-transfer is a no-op.
+  - `vaultPda_unique` / `vaultPda_domain_separation` — the AMM vault
+    PDA seed scheme is injective and domain-separated across vault
+    families (`vau0` / `vau1` / `auth` tags).
+  - `ammSwapCpi_no_write_outside` — a swap-through-CPI touches only
+    the two vaults and the two user accounts.
+  - `ammSwapCpi_vault_tracks_reserves_in0` /
+    `ammSwapCpi_vault_tracks_reserves_out0` — after a successful swap
+    each vault token balance equals the new pool reserve.
+  - 37 theorems total (including the on-level handler lemmas and the
+    rejection lemmas); see `docs/AMM-CPI-REPORT.md`.
+- Demo: 21/21 checks on a 1M/1M pool at 30 bps (leg balances,
+  conservation + no-write instances, five rejection cases, self-transfer
+  no-op, three PDA instances, swap-through-CPI with the 9,871 quote for
+  10,000 in, wrong-auth swap rejection).
+- Limitations: a specification of CPI semantics for the abstract AMM
+  model, not a proof about Agave's runtime or any deployed program;
+  `pdaDerive` is list concatenation, not SHA-256; pubkeys/mints are
+  abstract `Nat`; `TransferChecked` only, owner-only, no
+  delegates/native SOL/rent. Verified 2026-12-02 on this machine:
+  full `lake build` green, `./.lake/build/bin/poc-amm-cpi` 21/21 PASS
+  (re-run to confirm), zero `sorry`/`admit`/`native_decide`.
 
 ## 5. Swap router — `Poc/Swap.lean`
 
@@ -317,7 +360,8 @@ atomicity, and renounced mint authority ⇒ mintTo always fails.
 ## Front ends — `poc/web/`
 
 Each PoC has a small static front end in [`web/`](web/): one self-contained
-HTML page per app plus an [`index.html`](web/index.html) linking all nine.
+HTML page per app plus an [`index.html`](web/index.html) linking all nine
+live pages (the AMM CPI-isolation page ships next).
 No build step, no frameworks, no CDN — open `poc/web/index.html` in any
 browser (double-click / `file://` works), or serve the folder with any
 static server, e.g. `python3 -m http.server -d poc/web`.

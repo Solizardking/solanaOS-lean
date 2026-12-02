@@ -17,4 +17,6 @@ Format: `YYYY-MM-DD · @contributor · area · what landed · link`
 - 2026-12-01 · @Solizardking · docs · README shine: nine-PoC showcase with theorem counts, demo results and live links; Acknowledgments section crediting Anza (Agave, Pinocchio, p-token); TowerBFT-retirement accuracy note (Alpenglow/Votor successor framing) in README + ROADMAP · https://github.com/Solizardking/solanaOS-lean#readme
 - 2026-11-30 · @Solizardking · lattices · Phase 5 study track: pin anthropics/formal-math lattices @ 487d5598 (sparse-checkout fetcher, track charter, docs/LATTICES.md) — self-contained side track, never a dependency of the verified core · https://github.com/Solizardking/solanaOS-lean/tree/main/lattices
 
+- 2026-12-02 · @Solizardking · proofs · AMM CPI-isolation slice published (tenth PoC): `Poc/AmmCpi.lean` — `transferChecked` CPI ownership isolation for the AMM, adapted from aeyakovenko/lean-svm Milestone 3 (`LeanSVM/Verify/Cpi.lean` @ f57d3edc, credited in poc/README.md §4b); 37 theorems, zero `sorry`, demo 21/21 PASS; theorem total now 233 across the theorem-bearing modules · https://github.com/Solizardking/solanaOS-lean/tree/main/Poc/AmmCpi.lean
+
 <!-- New entries go directly above this line, newest first. -->
