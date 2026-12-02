@@ -19,6 +19,12 @@ lean_lib Poc where
 lean_lib Sbpf where
   globs := #[.submodules `Sbpf]
 
+/-- Differential oracle driver (#3): generates sBPF instruction streams,
+    runs them in the Lean semantics, prints cases for `oracle/run.sh`. -/
+@[default_target]
+lean_exe «sbpf-oracle» where
+  root := `Sbpf.OracleMain
+
 lean_exe «poc-perps» where
   root := `Poc.Perps
   supportInterpreter := true
