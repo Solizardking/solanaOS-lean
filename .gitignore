@@ -12,3 +12,10 @@ jit/.deps/
 lattices/.deps/
 jit/difftest/rust/target/
 jit/difftest/rust/Cargo.lock
+
+# Differential oracle (Rust side) build output; scratch case files
+oracle/sbpf-diff/target/
+oracle/.work/
+
+# lean-solana-client: pinned checkout (client/fetch.sh)
+client/.deps/
