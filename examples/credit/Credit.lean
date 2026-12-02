@@ -83,6 +83,23 @@ abbrev errDoubleRedeem : UInt64 := Err.custom 6001
   AccountView.writeDataU8 receipt rUsed 1
   AccountView.writeDataU64 receipt rAmount amount
 
+/-- Offset of the `amount: u64` field in an SPL token account's data
+    (`mint: Pubkey` @0, `owner: Pubkey` @32, `amount: u64` @64). -/
+private abbrev tAmount : UInt64 := 64
+
+/-- Transfer step: the effect of the SPL `TransferChecked` CPI issued by
+    `handleTransfer` on the two token-account balances —
+    `from.amount -= amount` (checked), `to.amount += amount` (checked).
+    The credit program itself never writes the ledger on transfer; this
+    factored step is what the transfer theorems are about. -/
+@[inline] def transferStep (fromAta toAta : AccountView) (amount : UInt64) : SolanaM Unit := do
+  let fb ← AccountView.readDataU64 fromAta tAmount
+  let tb ← AccountView.readDataU64 toAta tAmount
+  let newFrom ← checkedSub64 fb amount Err.insufficientFunds
+  let newTo   ← checkedAdd64 tb amount
+  AccountView.writeDataU64 fromAta tAmount newFrom
+  AccountView.writeDataU64 toAta tAmount newTo
+
 /-! ### Instruction handlers -/
 
 @[noinline] private def handleInit (a0 : AccountView) (progId ixPtr : Ptr) (ixLen : UInt64) : SolanaM Unit := do
@@ -430,5 +447,173 @@ theorem no_double_redeem
   apply redeemStep_rejects_used_receipt
   rw [hflag]
   decide
+
+/-! ### Transfer (issue #4): conservation and total supply
+
+`transferStep` touches exactly two words — the `amount` fields of the
+source and destination token accounts. The theorems below say: (a) the
+ledger's `paidIn` / `redeemed` / `outstanding` are untouched, so the
+conservation invariant survives a transfer; (b) the two balances move by
+exactly `amount` in opposite directions, so their sum is preserved; and
+(c) every other balance is untouched, so the total credit supply across
+*all* token accounts is preserved. Hypotheses are the runtime checks
+(no underflow / overflow) plus the usual no-wrap bounds and pairwise
+8-byte disjointness of the words involved — the same shape as the
+issue/redeem theorems above.
+
+Honest scope: `transferStep` models the SPL token program's balance
+update, not SPL internals (owner/delegate checks, frozen accounts,
+decimals); `handleTransfer` delegates that work to the token program by
+CPI and never writes the ledger. -/
+
+/-- Address of a token account's `amount` word inside the serialized input. -/
+private abbrev balAddr (ata : AccountView) : Ptr := ata + (ABI.accDataOffset + tAmount)
+
+/-- Two 8-byte words do not overlap. -/
+abbrev Disj8 (a b : UInt64) : Prop := a + 8 ≤ b ∨ b + 8 ≤ a
+
+/-- The exact post-state of a successful transfer. -/
+theorem transferStep_run (fromAta toAta amount : UInt64) (s : SvmState)
+    (hsuff : s.readU64 (balAddr fromAta) ≥ amount)
+    (hnoovf : s.readU64 (balAddr toAta) + amount ≥ s.readU64 (balAddr toAta)) :
+    SolanaM.runEntry (transferStep fromAta toAta amount) s =
+      (0, (s.writeU64 (balAddr fromAta) (s.readU64 (balAddr fromAta) - amount)).writeU64
+            (balAddr toAta) (s.readU64 (balAddr toAta) + amount)) := by
+  unfold SolanaM.runEntry transferStep
+  unfold AccountView.readDataU64 AccountView.writeDataU64
+  unfold checkedAdd64 checkedSub64 SolanaM.require SolanaM.fail
+  unfold rawLoadU64 rawStoreU64
+  simp only [Bind.bind, Pure.pure, SolanaM.bind, SolanaM.pure, hsuff, hnoovf, decide_true, ↓reduceIte]
+
+/-- A failed transfer (insufficient source balance) changes nothing. -/
+theorem transferStep_insufficient_rejects (fromAta toAta amount : UInt64) (s : SvmState)
+    (hlow : s.readU64 (balAddr fromAta) < amount) :
+    SolanaM.runEntry (transferStep fromAta toAta amount) s = (Err.insufficientFunds, s) := by
+  have hn : ¬ (s.readU64 (balAddr fromAta) ≥ amount) := by
+    intro h; exact absurd hlow (UInt64.not_lt.mpr h)
+  unfold SolanaM.runEntry transferStep
+  unfold AccountView.readDataU64 AccountView.writeDataU64
+  unfold checkedAdd64 checkedSub64 SolanaM.require SolanaM.fail
+  unfold rawLoadU64 rawStoreU64
+  simp only [Bind.bind, Pure.pure, SolanaM.bind, SolanaM.pure, hn, decide_false,
+    Bool.false_eq_true, ↓reduceIte]
+
+/-- Frame: a successful transfer leaves every word disjoint from both
+    balances unchanged. -/
+theorem transferStep_frame (fromAta toAta amount a : UInt64) (s : SvmState)
+    (hbF : balAddr fromAta ≤ 0xFFFFFFFFFFFFFFF7) (hbT : balAddr toAta ≤ 0xFFFFFFFFFFFFFFF7)
+    (hba : a ≤ 0xFFFFFFFFFFFFFFF7)
+    (hdF : Disj8 (balAddr fromAta) a) (hdT : Disj8 (balAddr toAta) a)
+    (hsuff : s.readU64 (balAddr fromAta) ≥ amount)
+    (hnoovf : s.readU64 (balAddr toAta) + amount ≥ s.readU64 (balAddr toAta)) :
+    (SolanaM.runEntry (transferStep fromAta toAta amount) s).2.readU64 a = s.readU64 a := by
+  rw [transferStep_run _ _ _ _ hsuff hnoovf]
+  simp only
+  rw [SvmState.readU64_writeU64_disjoint _ _ _ _ hdT hbT hba,
+      SvmState.readU64_writeU64_disjoint _ _ _ _ hdF hbF hba]
+
+/-- (a) Conservation across transfer: `outstanding + redeemed = paidIn` is
+    preserved, with all three ledger fields unchanged. -/
+theorem transferStep_preserves_conservation
+    (ledger fromAta toAta amount : UInt64) (s : SvmState)
+    (hbP : paidAddr ledger ≤ 0xFFFFFFFFFFFFFFF7)
+    (hbR : redAddr ledger ≤ 0xFFFFFFFFFFFFFFF7)
+    (hbO : outAddr ledger ≤ 0xFFFFFFFFFFFFFFF7)
+    (hbF : balAddr fromAta ≤ 0xFFFFFFFFFFFFFFF7) (hbT : balAddr toAta ≤ 0xFFFFFFFFFFFFFFF7)
+    (hdFP : Disj8 (balAddr fromAta) (paidAddr ledger)) (hdTP : Disj8 (balAddr toAta) (paidAddr ledger))
+    (hdFR : Disj8 (balAddr fromAta) (redAddr ledger))  (hdTR : Disj8 (balAddr toAta) (redAddr ledger))
+    (hdFO : Disj8 (balAddr fromAta) (outAddr ledger))  (hdTO : Disj8 (balAddr toAta) (outAddr ledger))
+    (hsuff : s.readU64 (balAddr fromAta) ≥ amount)
+    (hnoovf : s.readU64 (balAddr toAta) + amount ≥ s.readU64 (balAddr toAta))
+    (hinv : (s.readU64 (outAddr ledger)).toNat + (s.readU64 (redAddr ledger)).toNat
+          = (s.readU64 (paidAddr ledger)).toNat) :
+    let (code, s') := SolanaM.runEntry (transferStep fromAta toAta amount) s
+    code = 0 ∧
+    (s'.readU64 (outAddr ledger)).toNat + (s'.readU64 (redAddr ledger)).toNat
+      = (s'.readU64 (paidAddr ledger)).toNat ∧
+    s'.readU64 (paidAddr ledger) = s.readU64 (paidAddr ledger) ∧
+    s'.readU64 (redAddr ledger) = s.readU64 (redAddr ledger) ∧
+    s'.readU64 (outAddr ledger) = s.readU64 (outAddr ledger) := by
+  have fP := transferStep_frame fromAta toAta amount _ s hbF hbT hbP hdFP hdTP hsuff hnoovf
+  have fR := transferStep_frame fromAta toAta amount _ s hbF hbT hbR hdFR hdTR hsuff hnoovf
+  have fO := transferStep_frame fromAta toAta amount _ s hbF hbT hbO hdFO hdTO hsuff hnoovf
+  have hc : (SolanaM.runEntry (transferStep fromAta toAta amount) s).1 = 0 := by
+    rw [transferStep_run _ _ _ _ hsuff hnoovf]
+  revert fP fR fO hc
+  cases SolanaM.runEntry (transferStep fromAta toAta amount) s with
+  | mk code s' =>
+    intro fP fR fO hc
+    simp only at fP fR fO hc ⊢
+    refine ⟨hc, ?_, fP, fR, fO⟩
+    rw [fP, fR, fO]; exact hinv
+
+/-- (b) The two balances move by exactly `amount` in opposite directions,
+    so their sum is preserved (exact `Nat` arithmetic, no wraparound). -/
+theorem transferStep_preserves_pair_sum
+    (fromAta toAta amount : UInt64) (s : SvmState)
+    (hbF : balAddr fromAta ≤ 0xFFFFFFFFFFFFFFF7) (hbT : balAddr toAta ≤ 0xFFFFFFFFFFFFFFF7)
+    (hdFT : Disj8 (balAddr fromAta) (balAddr toAta))
+    (hsuff : s.readU64 (balAddr fromAta) ≥ amount)
+    (hnoovf : s.readU64 (balAddr toAta) + amount ≥ s.readU64 (balAddr toAta)) :
+    let (code, s') := SolanaM.runEntry (transferStep fromAta toAta amount) s
+    code = 0 ∧
+    (s'.readU64 (balAddr fromAta)).toNat = (s.readU64 (balAddr fromAta)).toNat - amount.toNat ∧
+    (s'.readU64 (balAddr toAta)).toNat = (s.readU64 (balAddr toAta)).toNat + amount.toNat ∧
+    (s'.readU64 (balAddr fromAta)).toNat + (s'.readU64 (balAddr toAta)).toNat
+      = (s.readU64 (balAddr fromAta)).toNat + (s.readU64 (balAddr toAta)).toNat := by
+  rw [transferStep_run _ _ _ _ hsuff hnoovf]
+  simp only
+  rw [SvmState.readU64_writeU64_disjoint _ _ _ _ (Or.symm hdFT) hbT hbF,
+      SvmState.readU64_writeU64_same, SvmState.readU64_writeU64_same]
+  have hSub : (s.readU64 (balAddr fromAta) - amount).toNat
+      = (s.readU64 (balAddr fromAta)).toNat - amount.toNat :=
+    UInt64.toNat_sub_of_le _ _ hsuff
+  have hAdd : (s.readU64 (balAddr toAta) + amount).toNat
+      = (s.readU64 (balAddr toAta)).toNat + amount.toNat := by
+    rw [UInt64.toNat_add]
+    exact Nat.mod_eq_of_lt (by
+      have h := UInt64.le_iff_toNat_le.mp hnoovf
+      rw [UInt64.toNat_add] at h
+      have hb1 : (s.readU64 (balAddr toAta)).toNat < 2 ^ 64 := UInt64.toNat_lt _
+      have hb2 : amount.toNat < 2 ^ 64 := UInt64.toNat_lt _
+      omega)
+  have hle : amount.toNat ≤ (s.readU64 (balAddr fromAta)).toNat := UInt64.le_iff_toNat_le.mp hsuff
+  refine ⟨trivial, hSub, hAdd, ?_⟩
+  rw [hSub, hAdd]; omega
+
+/-- Sum of the balance words at a list of addresses. -/
+def supplyAt (s : SvmState) (addrs : List UInt64) : Nat :=
+  (addrs.map fun a => (s.readU64 a).toNat).sum
+
+/-- (c) Total supply: for the source, the destination and *any* list of
+    other token-account balances (every one disjoint from both transfer
+    words), a successful transfer preserves the total — transfer cannot
+    create or destroy credit across all accounts. -/
+theorem transferStep_preserves_total_supply
+    (fromAta toAta amount : UInt64) (others : List UInt64) (s : SvmState)
+    (hbF : balAddr fromAta ≤ 0xFFFFFFFFFFFFFFF7) (hbT : balAddr toAta ≤ 0xFFFFFFFFFFFFFFF7)
+    (hdFT : Disj8 (balAddr fromAta) (balAddr toAta))
+    (hothers : ∀ a ∈ others, a ≤ 0xFFFFFFFFFFFFFFF7 ∧
+      Disj8 (balAddr fromAta) a ∧ Disj8 (balAddr toAta) a)
+    (hsuff : s.readU64 (balAddr fromAta) ≥ amount)
+    (hnoovf : s.readU64 (balAddr toAta) + amount ≥ s.readU64 (balAddr toAta)) :
+    supplyAt (SolanaM.runEntry (transferStep fromAta toAta amount) s).2
+        (balAddr fromAta :: balAddr toAta :: others)
+      = supplyAt s (balAddr fromAta :: balAddr toAta :: others) := by
+  have hpair := transferStep_preserves_pair_sum fromAta toAta amount s hbF hbT hdFT hsuff hnoovf
+  have hrest : supplyAt (SolanaM.runEntry (transferStep fromAta toAta amount) s).2 others
+      = supplyAt s others := by
+    unfold supplyAt
+    congr 1
+    apply List.map_congr_left
+    intro a ha
+    obtain ⟨hba, hdF, hdT⟩ := hothers a ha
+    exact congrArg UInt64.toNat
+      (transferStep_frame fromAta toAta amount a s hbF hbT hba hdF hdT hsuff hnoovf)
+  rw [transferStep_run _ _ _ _ hsuff hnoovf] at hpair hrest ⊢
+  simp only at hpair hrest ⊢
+  unfold supplyAt at hrest ⊢
+  simp only [List.map_cons, List.sum_cons]
+  omega
 
 end Credit
