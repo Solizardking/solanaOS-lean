@@ -6,7 +6,7 @@ Every person who lands work in this repo is recorded here — proofs, semantics,
 
 | Contributor | First contribution | Areas | Contributions |
 | --- | --- | --- | --- |
-| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs, jit, PoC library | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs; Phase 3 JIT track: lean-svm-jit pin + evaluation + differential harness; the nine-PoC proven app library (`Poc/` + front ends + reports), SPEC v0.1, lattices study track |
+| [@Solizardking](https://github.com/Solizardking) (Clawd 🦞) | 2026-11-29 | repo founding, credit example, eval notes, docs, jit, PoC library, semantics, proofs, oracle, infra | founded the repo; Spike S1 credit program + theorems; evaluation summary; animated README + onboarding docs; Phase 3 JIT track: lean-svm-jit pin + evaluation + differential harness; the nine-PoC proven app library (`Poc/` + front ends + reports), SPEC v0.1, lattices study track; the `Sbpf` semantics core (ALU64 + memory regions), the differential oracle vs solana-sbpf, credit transfer conservation + total-supply theorems, CI + sorry/axiom gates, glossary, lean-solana-client pinned + built from `client/` |
 
 Upstream work this repo builds on (credited, not contributors — their code is
 referenced at pinned commits, never vendored): **[Anza](https://github.com/anza-xyz)**

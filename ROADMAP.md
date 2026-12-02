@@ -8,12 +8,14 @@ The rewrite proceeds in phases. Each phase lands as code + proofs in this repo; 
 - Instruction decoding: the 64-bit sBPF instruction format, opcodes classes (ALU64, ALU32, jump, load/store, syscall)
 - Step function over machine state, executable in Lean
 - Unit proofs for individual instruction semantics as they land
+- **Landed:** ALU64 ADD/SUB/MUL/DIV/MOD with 37 unit theorems (`Sbpf/Alu64.lean`); memory regions with 15 bounds theorems (`Sbpf/Memory.lean`); straight-line programs + byte-exact encoding (`Sbpf/Program.lean`). Next: ALU32, shifts/bitwise, jumps, loads/stores over region contents
 
 ## Phase 1 — Verified differential oracle
 
 - Generate instruction streams (random + structured) and run them through both the Lean semantics and LiteSVM
 - Grade equivalence: exact state match, or a minimized counterexample checked into the repo as a regression
 - This is the highest-leverage early artifact: it turns "we think the model matches Agave" into a continuously tested claim
+- **Landed:** `oracle/` — Lean generators + semantics vs the `solana-sbpf` 0.13.1 interpreter (the VM inside LiteSVM/Agave), greedy minimizer, per-family equivalence table in `oracle/RESULTS.md`, run in CI on every PR. Next: LiteSVM-deployed ELFs as a second reference, faulting-pc comparison, more families
 
 ## Phase 2 — Verified example programs
 
