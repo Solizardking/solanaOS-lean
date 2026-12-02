@@ -3,7 +3,7 @@ open Lake DSL
 
 package «solana-os-lean»
 
-/-! PoC apps: nine proof-of-concept Solana applications in pure Lean 4,
+/-! PoC apps: ten proof-of-concept Solana applications in pure Lean 4,
     kernel-checked, zero `sorry`. See poc/README.md — each app is one
     module in `Poc/` with its own demo executable, a static front end
     in `poc/web/`, and a build + verification report in `docs/`. -/
@@ -46,4 +46,8 @@ lean_exe «poc-rwa» where
 
 lean_exe «poc-ptoken» where
   root := `Poc.PTokenExe
+  supportInterpreter := true
+
+lean_exe «poc-amm-cpi» where
+  root := `Poc.AmmCpiExe
   supportInterpreter := true
