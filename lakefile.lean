@@ -12,6 +12,13 @@ package «solana-os-lean»
 lean_lib Poc where
   globs := #[.submodules `Poc]
 
+/-! sBPF semantics core (Roadmap Phase 0): the ALU64 family (#1), the
+    memory-region model (#2), straight-line programs + the Lean side of
+    the differential oracle (#3). Kernel-checked, zero `sorry`. -/
+@[default_target]
+lean_lib Sbpf where
+  globs := #[.submodules `Sbpf]
+
 lean_exe «poc-perps» where
   root := `Poc.Perps
   supportInterpreter := true
