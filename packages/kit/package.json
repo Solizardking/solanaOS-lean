@@ -1,0 +1,77 @@
+{
+  "name": "@musebook/solanaos-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SolanaOS kit: Solana Kit plugins for the Lean prover and verifier, Clef proof lookups, lean-solana-client gossip and vote-loop status, and solanaOS-lean tooling. By Musebook.",
+  "keywords": [
+    "solana",
+    "kit",
+    "plugin",
+    "lean",
+    "formal-verification",
+    "musebook"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Solizardking/solanaOS-lean",
+    "directory": "packages/kit"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "require": "./dist/node.cjs"
+    }
+  },
+  "bin": {
+    "solanaos-kit": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.examples.json",
+    "test": "vitest run",
+    "test:live": "SOLANAOS_KIT_LIVE=1 vitest run test/live.test.ts",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "pack:sandbox": "pnpm build && pnpm pack --pack-destination ./.pack"
+  },
+  "dependencies": {
+    "@solana/kit-plugin-rpc": "^0.23.0",
+    "@solana/kit-plugin-signer": "^0.23.0"
+  },
+  "peerDependencies": {
+    "@solana/kit": "^8.6.0"
+  },
+  "devDependencies": {
+    "@solana/kit": "^8.6.0",
+    "@types/node": "^24.0.0",
+    "rimraf": "^6.1.4",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.15.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

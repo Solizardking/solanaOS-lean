@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "paths": { "@musebook/solanaos-kit": ["./src/index.ts"], "@musebook/solanaos-kit/node": ["./src/node.ts"] } },
+  "include": ["examples"]
+}
