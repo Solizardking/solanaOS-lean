@@ -1,4 +1,4 @@
-// Musebook live: wallet connect (Wallet Standard + injected providers), cluster switch, transaction helpers.
+// SolanaOS live: wallet connect (Wallet Standard + injected providers), cluster switch, transaction helpers.
 // No keys ever leave the wallet; fresh account keypairs made here only sign their own creation.
 import * as web3 from "https://esm.sh/@solana/web3.js@1.98.4";
 import { Buffer } from "https://esm.sh/buffer@6.0.3";

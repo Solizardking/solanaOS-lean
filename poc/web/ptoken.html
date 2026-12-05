@@ -194,13 +194,13 @@ RESULT: PASS</div>
     #live .ok { color:#14F195; } #live .fail { color:#ff5c7a; } #live .muted { color:#9a9ab0; } #live .small { font-size:13px; } #live a { color:#14F195; }
   </style>
   <div class="panel" id="live">
-    <h2>Live on chain — Musebook p-token program</h2>
+    <h2>Live on chain — SolanaOS p-token program</h2>
     <div id="live-bar"></div>
-    <p class="thm">A small, self-contained token program (<span class="num">programs/PToken.lean</span>) with the model's core
+    <p class="thm">A small, self-contained token program (<span class="num">solana-os-lean-programs/PToken.lean</span>) with the model's core
       rules: InitMint, InitAccount, MintTo (authority only), Transfer (owner only, same mint, no overdraft), Burn.
       It is <strong>not</strong> SPL Token and not at the SPL program id; it is our own program, compiled by lean-svm, with a
       top-level theorem over its exact ELF (<span class="num">PToken.Deployed.bytecode_ok</span>, written, not yet kernel-checked;
-      see <span class="num">programs/LAUNCH.md</span>). Devnet only until launch.</p>
+      see <a href="https://github.com/Solizardking/solana-os-lean-programs/blob/main/LAUNCH.md" style="color:#14F195">LAUNCH.md</a>). Devnet only until launch.</p>
     <div class="row">
       <button id="mk-mint" type="button">Create a mint (you are the authority)</button>
       <label class="small muted">decimals <input id="decimals" type="number" value="6" min="0" max="18" style="width:70px"></label>
@@ -235,7 +235,7 @@ RESULT: PASS</div>
   </footer>
 </div>
 <script type="module">
-import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, short, link, onChange } from "./live/musebook-live.js";
+import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, short, link, onChange } from "./live/solanaos-live.js";
 const { PublicKey, Keypair, SystemProgram } = web3;
 const $ = (id) => document.getElementById(id);
 mountBar($("live-bar"), "ptoken");

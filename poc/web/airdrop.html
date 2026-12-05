@@ -53,8 +53,8 @@
     This is an interactive front end for the Lean model in <code>Poc/Airdrop.lean</code>.
     The Lean binary is the source of truth; the JavaScript on this page mirrors the Lean
     SHA-256 Merkle construction but is <em>not itself verified</em>.
-    Sections 1&ndash;2 compute a commitment and inclusion proofs locally. Section 3 targets <strong>devnet</strong> (program not deployed yet; bytecode proof still being checked):
-    the Musebook Airdrop program (Lean, compiled by lean-svm, proven at the bytecode level) anchors the root and pays
+    Sections 1&ndash;2 compute a commitment and inclusion proofs locally. Section 3 targets <strong>devnet</strong> (deployed; bytecode proof still being checked):
+    the SolanaOS Airdrop program (Lean, compiled by lean-svm, proven at the bytecode level) anchors the root and pays
     claim tickets in lamports, signed by your own wallet. Mainnet is disabled until launch.
     Compressed tokens (Light Protocol) are still not used; tickets are ordinary program accounts.
     Example addresses are placeholders, never real wallets.
@@ -103,12 +103,12 @@
 
 
   <section class="panel" id="live">
-    <h2>3. Live on chain — <span class="grad">Musebook Airdrop program</span></h2>
+    <h2>3. Live on chain — <span class="grad">SolanaOS Airdrop program</span></h2>
     <div id="live-bar"></div>
-    <p class="small muted">The program <code>programs/Airdrop.lean</code> anchors the Merkle root above on chain and pays each
+    <p class="small muted">The program <code>solana-os-lean-programs/Airdrop.lean</code> anchors the Merkle root above on chain and pays each
       recipient exactly once from a lamport pool. The theorem to cover its compiled ELF,
       <code>Airdrop.Deployed.bytecode_ok</code>, is written but not yet kernel-checked: every run of those exact bytes that succeeds did exactly one of Init /
-      AddTicket / Claim, with the checks and the exact final state stated there (<code>programs/LAUNCH.md</code>).
+      AddTicket / Claim, with the checks and the exact final state stated there (<a href="https://github.com/Solizardking/solana-os-lean-programs/blob/main/LAUNCH.md" style="color:#14F195">LAUNCH.md</a>).
       For this live demo, recipient amounts are paid in lamports at <input type="number" id="unit" value="1000" min="1" step="1" style="width:110px"> lamports per unit.</p>
     <div class="row">
       <button id="mk-dist" type="button">Create distributor (anchors this root)</button>
@@ -356,7 +356,7 @@ refresh();
 </script>
 
 <script type="module">
-import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, hexToBytes, short, link, onChange } from "./live/musebook-live.js";
+import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, hexToBytes, short, link, onChange } from "./live/solanaos-live.js";
 const { PublicKey, Keypair, SystemProgram, LAMPORTS_PER_SOL } = web3;
 const $ = (id) => document.getElementById(id);
 const bar = mountBar($("live-bar"), "airdrop");
