@@ -1,0 +1,14 @@
+.git
+.github
+.lake
+build
+*.olean
+jit/.deps
+jit/difftest/rust/target
+oracle/sbpf-diff/target
+oracle/.work
+client/.deps
+lattices/.deps
+.wrangler
+deploy/.env
+node_modules

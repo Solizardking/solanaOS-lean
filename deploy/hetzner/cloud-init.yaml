@@ -1,0 +1,29 @@
+#cloud-config
+# Hetzner Cloud user-data for the solanaOS-lean PoC site. deploy.sh substitutes
+# the __PLACEHOLDERS__ and passes this via `hcloud server create --user-data-from-file`.
+# No secrets: the repo is public and the site is static.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+  - ufw
+  - unattended-upgrades
+write_files:
+  - path: /etc/solanaos-lean.env
+    permissions: "0644"
+    content: |
+      SITE_ADDRESS=__SITE_ADDRESS__
+      VERIFY=__VERIFY__
+runcmd:
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw allow 443/udp
+  - ufw --force enable
+  - systemctl enable --now docker
+  - git clone --depth 1 --branch "__REF__" "__REPO_URL__" /opt/solanaos-lean
+  - cp /etc/solanaos-lean.env /opt/solanaos-lean/deploy/.env
+  - cd /opt/solanaos-lean/deploy && GIT_SHA="$(git -C .. rev-parse --short HEAD)" docker compose up -d --build > /var/log/solanaos-lean-deploy.log 2>&1

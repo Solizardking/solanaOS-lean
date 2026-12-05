@@ -1,0 +1,24 @@
+# Cloudflare Workers static assets: hosts the ten PoC front ends (poc/web/).
+# No Worker code, no build step, no secrets — the HTML is self-contained
+# (perps.html's optional "live data" panel calls api.imperial.space from the
+# browser; nothing is proxied through this deployment).
+#
+#   npx wrangler deploy --dry-run     # validate, no account needed
+#   npx wrangler dev                  # local preview on http://localhost:8787
+#   npx wrangler deploy               # publish (needs `wrangler login` or CLOUDFLARE_API_TOKEN)
+#
+# Publishes to https://solanaos-lean-poc.<your-subdomain>.workers.dev.
+# This is a separate deployment from the production site at clawdcompute.us/lean.
+# See DEPLOY.md.
+name = "solanaos-lean-poc"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./poc/web"
+# /perps serves perps.html, /perps.html redirects to /perps, / serves index.html.
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+# To serve on your own zone, uncomment and edit (the zone must be on this
+# Cloudflare account):
+# routes = [{ pattern = "lean.example.com", custom_domain = true }]

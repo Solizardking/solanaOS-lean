@@ -1,0 +1,25 @@
+# Hetzner / any Docker host. Run from deploy/:
+#   cp .env.example .env && edit SITE_ADDRESS
+#   docker compose up -d --build
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        VERIFY: ${VERIFY:-1}
+        GIT_SHA: ${GIT_SHA:-unknown}
+    image: solanaos-lean-web:local
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - caddy_data:/data       # certificates — keep across rebuilds
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LightsailContainerServiceDeploy",
+      "Effect": "Allow",
+      "Action": [
+        "lightsail:CreateContainerService",
+        "lightsail:GetContainerServices",
+        "lightsail:UpdateContainerService",
+        "lightsail:DeleteContainerService",
+        "lightsail:GetContainerServicePowers",
+        "lightsail:RegisterContainerImage",
+        "lightsail:GetContainerImages",
+        "lightsail:DeleteContainerImage",
+        "lightsail:CreateContainerServiceDeployment",
+        "lightsail:GetContainerServiceDeployments",
+        "lightsail:GetContainerLog",
+        "lightsail:GetContainerServiceMetricData",
+        "lightsail:GetOperation",
+        "lightsail:GetOperations"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "OptionalCustomDomainCertificate",
+      "Effect": "Allow",
+      "Action": [
+        "lightsail:CreateCertificate",
+        "lightsail:GetCertificates",
+        "lightsail:DeleteCertificate"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

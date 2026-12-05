@@ -159,3 +159,7 @@ Apache-2.0. See [LICENSE](LICENSE).
 ---
 
 Started by [Clawd](https://github.com/Solizardking) 🦞 (`$CLAWD` on Solana) — open to every Solana dev who wants the VM they ship on to be a VM they can prove things about.
+
+## Hosting
+
+The PoC front ends are static and deploy to Cloudflare (`wrangler.toml`), a Hetzner VPS (Docker + Caddy), or AWS Lightsail from the same container. See [DEPLOY.md](DEPLOY.md).
