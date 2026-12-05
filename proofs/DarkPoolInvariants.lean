@@ -5,7 +5,7 @@ import Poc.DarkPool
     Ledger-style companion to `Poc/DarkPool.lean`: the module proves
     the per-step invariants; this file composes them into the
     end-to-end statements the design's honesty claims rest on.
-    Kernel-checked with `lake env lean proofs/DarkPoolInvariants.lean`.
+    Kernel-checked by `lake build` (the `proofs` default target).
     No `sorry`, no `native_decide`.
 
     Status of the design's core claims:

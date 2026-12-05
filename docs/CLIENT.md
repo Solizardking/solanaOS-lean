@@ -27,7 +27,7 @@ In CI the `client` job builds the pin when the repo has a `LEAN_SOLANA_CLIENT_TO
 ## Why not a `require`, and why not vendored (yet)
 
 - **The root stays dependency-free.** The root `lake-manifest.json` keeps zero packages, so a bare `lake build` never touches the network and never builds the client.
-- **Module names would collide.** Both packages define a `Poc` library (the client's five original PoCs; this repo's nine-app library grew out of them). A `require` would put two `Poc.*` namespaces on one search path.
+- **Module names would collide.** Both packages define a `Poc` library (the client's five original PoCs; this repo's ten-app library grew out of them). A `require` would put two `Poc.*` namespaces on one search path.
 - **Different build products.** The client's default target is the `lsc` compiler; its real outputs are static ELFs `lsc` emits from `prog/` — not Lean libraries anything here imports.
 - **Visibility.** This repo is public and the client repo is private, so its source is not copied in. If the client is made public, the pin can be vendored in place with
   `git subtree add --prefix=client/lean-solana-client https://github.com/Solizardking/lean-solana-client 415781b6d9ecd6003899b6d1b5a636713e830a7c --squash`
