@@ -68,7 +68,7 @@
     bridge is the path, not a done step. <strong>Token-2022 extensions are out of scope</strong> (core
     instruction set only). Multisig signer sets are modeled as a <strong>single-key abstraction</strong>,
     as in the other PoCs. The CU figures quoted below are <strong>Anza's published numbers</strong>,
-    not measured by us. Nothing here touches a wallet or talks to any network.
+    not measured by us. Only the <strong>Live on chain</strong> panel touches a wallet: it drives our own devnet token program, not SPL Token.
   </div>
 
   <div class="panel">
@@ -186,6 +186,45 @@ SUMMARY: 54/54 checks passed
 RESULT: PASS</div>
   </div>
 
+  <style>
+    #live button { background:linear-gradient(90deg,#9945FF,#14F195); color:#0b0b14; border:0; border-radius:10px; padding:9px 16px; font-weight:700; cursor:pointer; font-size:14px; }
+    #live input, #live select { background:#0b0b14; color:#e8e8f0; border:1px solid #26263a; border-radius:8px; padding:8px 10px; font-family:ui-monospace,Menlo,monospace; }
+    #live .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+    #live ul { list-style:none; padding:0; } #live li { background:#0b0b14; border:1px solid #26263a; border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:13px; word-break:break-all; }
+    #live .ok { color:#14F195; } #live .fail { color:#ff5c7a; } #live .muted { color:#9a9ab0; } #live .small { font-size:13px; } #live a { color:#14F195; }
+  </style>
+  <div class="panel" id="live">
+    <h2>Live on chain — Musebook p-token program</h2>
+    <div id="live-bar"></div>
+    <p class="thm">A small, self-contained token program (<span class="num">programs/PToken.lean</span>) with the model's core
+      rules: InitMint, InitAccount, MintTo (authority only), Transfer (owner only, same mint, no overdraft), Burn.
+      It is <strong>not</strong> SPL Token and not at the SPL program id; it is our own program, compiled by lean-svm, with a
+      top-level theorem over its exact ELF (<span class="num">PToken.Deployed.bytecode_ok</span>, written, not yet kernel-checked;
+      see <span class="num">programs/LAUNCH.md</span>). Devnet only until launch.</p>
+    <div class="row">
+      <button id="mk-mint" type="button">Create a mint (you are the authority)</button>
+      <label class="small muted">decimals <input id="decimals" type="number" value="6" min="0" max="18" style="width:70px"></label>
+    </div>
+    <div class="row">
+      <label class="small muted" for="mint">Mint</label>
+      <input id="mint" placeholder="mint address" style="flex:1;min-width:260px">
+      <button id="load" type="button">Load</button>
+    </div>
+    <p class="small" id="mint-info"></p>
+    <div class="row">
+      <button id="mk-acct" type="button">Open my token account</button>
+      <label class="small muted">amount <input id="amount" type="number" value="1000" min="0" step="1" style="width:130px"></label>
+      <button id="do-mint" type="button">Mint to me</button>
+      <button id="do-burn" type="button">Burn</button>
+    </div>
+    <div class="row">
+      <input id="to" placeholder="recipient wallet address" style="flex:1;min-width:260px">
+      <button id="do-send" type="button">Send</button>
+    </div>
+    <ul id="accts"></ul>
+    <ul id="live-log"></ul>
+  </div>
+
   <footer class="note">
     Run the real thing: <span class="num">lake build poc-ptoken</span>, then
     <span class="num">./.lake/build/bin/poc-ptoken</span> — 54/54 checks, exit 0.
@@ -195,5 +234,93 @@ RESULT: PASS</div>
     the semantics; Pinocchio remains the implementation, untouched.
   </footer>
 </div>
+<script type="module">
+import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, short, link, onChange } from "./live/musebook-live.js";
+const { PublicKey, Keypair, SystemProgram } = web3;
+const $ = (id) => document.getElementById(id);
+mountBar($("live-bar"), "ptoken");
+const log = (html) => { const li = document.createElement("li"); li.innerHTML = html; $("live-log").prepend(li); };
+const fail = (e) => log(`<span class="fail">${(e && e.message) || e}</span>`);
+const prog = () => { const p = programId("ptoken"); if (!p) throw new Error("No p-token program on this cluster."); return p; };
+const mintKey = () => new PublicKey($("mint").value.trim());
+const amt = () => BigInt($("amount").value || "0");
+const op = (o, x) => concat([o], u64le(x));
+
+async function accountsOf(owner, mint) {
+  return conn().getProgramAccounts(prog(), { filters: [{ dataSize: 72 }, { memcmp: { offset: 0, bytes: mint.toBase58() } }, { memcmp: { offset: 32, bytes: owner.toBase58() } }] });
+}
+async function myAccount() {
+  const a = await accountsOf(live.pubkey, mintKey());
+  if (!a.length) throw new Error("Open your token account for this mint first.");
+  return a[0].pubkey;
+}
+async function openAccount(owner) {
+  const kp = Keypair.generate();
+  return { kp, ixs: [await createOwned(kp, 72, prog()), ix(prog(), [[kp.publicKey, true, true], [mintKey(), false, false], [owner, false, false]], new Uint8Array([1]))] };
+}
+
+async function refresh() {
+  try {
+    if (!$("mint").value.trim()) return;
+    const m = mintKey();
+    const info = await conn().getAccountInfo(m);
+    if (!info) { $("mint-info").textContent = "No such mint on this cluster."; return; }
+    const d = new Uint8Array(info.data);
+    $("mint-info").innerHTML = `authority ${link("address", new PublicKey(d.slice(0, 32)).toBase58())} · supply <strong>${readU64(d, 32)}</strong> · decimals ${d[40]}`;
+    const ul = $("accts"); ul.innerHTML = "";
+    if (live.pubkey) {
+      for (const a of await accountsOf(live.pubkey, m)) {
+        const li = document.createElement("li");
+        li.innerHTML = `my account ${link("address", a.pubkey.toBase58())} · balance <strong>${readU64(new Uint8Array(a.account.data), 64)}</strong>`;
+        ul.appendChild(li);
+      }
+    }
+  } catch (e) { fail(e); }
+}
+$("load").onclick = refresh;
+onChange(refresh);
+
+$("mk-mint").onclick = async () => {
+  try {
+    const kp = Keypair.generate();
+    const dec = Math.max(0, Math.min(255, parseInt($("decimals").value || "0", 10)));
+    const sig = await send([await createOwned(kp, 48, prog()), ix(prog(), [[kp.publicKey, true, true], [live.pubkey, true, false], [SystemProgram.programId, false, false]], new Uint8Array([0, dec]))], [kp]);
+    $("mint").value = kp.publicKey.toBase58();
+    log(`Mint ${link("address", kp.publicKey.toBase58())} created · tx ${link("tx", sig)}`); refresh();
+  } catch (e) { fail(e); }
+};
+$("mk-acct").onclick = async () => {
+  try {
+    const { kp, ixs } = await openAccount(live.pubkey);
+    const sig = await send(ixs, [kp]);
+    log(`Token account ${link("address", kp.publicKey.toBase58())} opened · tx ${link("tx", sig)}`); refresh();
+  } catch (e) { fail(e); }
+};
+$("do-mint").onclick = async () => {
+  try {
+    const sig = await send([ix(prog(), [[mintKey(), false, true], [await myAccount(), false, true], [live.pubkey, true, false]], op(2, amt()))]);
+    log(`Minted ${amt()} · tx ${link("tx", sig)}`); refresh();
+  } catch (e) { fail(e); }
+};
+$("do-burn").onclick = async () => {
+  try {
+    const sig = await send([ix(prog(), [[mintKey(), false, true], [await myAccount(), false, true], [live.pubkey, true, false]], op(4, amt()))]);
+    log(`Burned ${amt()} · tx ${link("tx", sig)}`); refresh();
+  } catch (e) { fail(e); }
+};
+$("do-send").onclick = async () => {
+  try {
+    const to = new PublicKey($("to").value.trim());
+    const src = await myAccount();
+    const theirs = await accountsOf(to, mintKey());
+    let ixs = [], signers = [], dst;
+    if (theirs.length) dst = theirs[0].pubkey;
+    else { const o = await openAccount(to); ixs = o.ixs; signers = [o.kp]; dst = o.kp.publicKey; }
+    ixs.push(ix(prog(), [[src, false, true], [dst, false, true], [live.pubkey, true, false]], op(3, amt())));
+    const sig = await send(ixs, signers);
+    log(`Sent ${amt()} to ${short(to)} · tx ${link("tx", sig)}`); refresh();
+  } catch (e) { fail(e); }
+};
+</script>
 </body>
 </html>

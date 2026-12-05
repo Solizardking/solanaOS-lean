@@ -74,6 +74,7 @@
 <div class="wrap">
   <nav><a href="index.html">← all PoCs</a></nav>
   <h1>Constant-Product AMM — x · y = k</h1>
+  <div role="note" style="border:1px solid #ff5c7a;border-radius:10px;padding:10px 14px;margin:10px 0 16px;font-size:14px;background:#14141f"><strong>Not launch-ready.</strong> No live AMM program yet. A real AMM on SPL tokens needs token-transfer calls (CPI), and the bytecode prover does not cover CPI yet (Lean AMM assumes those calls; we will prove them). Until an AMM program meets the same bar as Airdrop and p-token (one theorem over its exact ELF), this page stays a simulation of the Lean model. Programs (devnet, not deployed yet): <a href="airdrop.html#live" style="color:#14F195">Airdrop</a> · <a href="ptoken.html#live" style="color:#14F195">p-token</a>.</div>
   <p class="sub">Interactive front end for the Lean model in <span class="num">Poc/Amm.lean</span>.</p>
 
   <div class="banner">

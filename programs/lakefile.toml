@@ -1,0 +1,28 @@
+name = "musebook-programs"
+version = "0.1.0"
+defaultTargets = ["Airdrop", "PToken", "Amm"]
+
+# Lean Solana Kit (Apache-2.0, MidTermDev): proven blocks, lean-svm compiler, refine_auto prover.
+# Swap this require for Solizardking/lean-solana-client's port (CPI-aware prover) once it lands.
+[[require]]
+name = "lean-solana-kit"
+git = "https://github.com/MidTermDev/lean-solana-kit"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "Musebook"
+globs = ["Musebook.+"]
+
+[[lean_lib]]
+name = "Airdrop"
+
+[[lean_lib]]
+name = "PToken"
+
+[[lean_lib]]
+name = "Amm"
+
+[[lean_lib]]
+name = "Proof"
+globs = ["Proof.+"]
+moreLeanArgs = ["--tstack=1048576"]

@@ -1,0 +1,4 @@
+# The exact ELFs the top-level theorems cover (Airdrop.Deployed.bytecode_ok, PToken.Deployed.bytecode_ok).
+# lean-svm 0b534f9 via lean-solana-kit v0.1.0 (96513c7), Lean 4.36.0. Checked by scripts/check-build.sh.
+f9582972e31c12d327a5b594e82a478bceb5adc8f88d0aadf7f1256da19d409d  build/musebook_airdrop.so
+36a21be7e2be37e7aa536006202aa3d0e31042d6672a2ad61348a0e5a35f4b0b  build/musebook_ptoken.so
