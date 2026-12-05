@@ -20,7 +20,7 @@ The rewrite proceeds in phases. Each phase lands as code + proofs in this repo; 
 ## Phase 2 — Verified example programs
 
 - Port small real programs to the model: counter, AMM, credit (one already seeded in `examples/credit/`)
-- The current worked set is the nine-app PoC library in `Poc/` (perps, x402, compressed airdrop, AMM, swap router, dark pool, attestations, tokenized equities, p-token) — application-level models with kernel-checked theorems, published 2026-12-01; see `poc/README.md`
+- The current worked set is the ten-app PoC library in `Poc/` (perps, x402, compressed airdrop, AMM, swap router, dark pool, attestations, tokenized equities, p-token, AMM CPI isolation) — application-level models with kernel-checked theorems, formally verified under documented assumptions, published 2026-12-01 and extended 2026-12-02; see `poc/README.md`
 - Prove the properties users actually care about: conservation of funds, access control, no double-redemption, invariant preservation across every instruction
 - Honest scoping rule: theorems cover the model's accounting steps; SPL/Agave internals are covered by the oracle (Phase 1), not by pretending to re-prove them
 
@@ -30,7 +30,7 @@ Builds on Anatoly Yakovenko's `aeyakovenko/lean-svm-jit` (first published 2026-1
 
 - **Pin + conformance:** `jit/PINNED.md` records the exact upstream commits for `lean-svm` and `lean-svm-jit`; `jit/fetch.sh` reproduces the checkouts. Upstream's conformance oracle digests (Lean JIT vs Rust JIT byte equality) are re-run here on every pin bump.
 - **Differential oracle over JIT output:** `jit/difftest/` executes real programs (upstream's Counter first) through the executable semantics and through the natively executing JIT engine and compares observable results — exit code, return value, post-execution account data. A divergence is a bug in the semantics, the JIT, or the harness, and lands here as a minimized regression case.
-- **Semantics agreement:** the semantics in this repo and the JIT's source semantics (`SbpfSem.lean`) provably agree, so a compiled program inherits the model's theorems. Until Phase 0 semantics land, the harness uses upstream's semantics as the labelled reference.
+- **Semantics agreement:** the goal is that the semantics in this repo and the JIT's source semantics (`SbpfSem.lean`) agree, so a compiled program inherits the model's theorems. That agreement is not yet a theorem. Phase 0 first slices have landed in `Sbpf/`; the JIT harness still uses upstream's `SbpfSem` as the labelled reference until the two are proved to agree.
 - **Verified programs through the JIT:** Phase 2 examples (credit first) are compiled by `lean-svm` and run through the JIT under the same harness — proved in Lean, differentially tested in native code.
 
 ## Phase 4 — Validator integration spikes

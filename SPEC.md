@@ -1,10 +1,23 @@
 # SPEC — the Solana Virtual Machine, specified in Lean
 
-**Version 0.1 — DRAFT.** 2026-11-30. This document is a draft: it pins what
-the repository already pins, and labels the rest as in progress. A later
-version supersedes this one explicitly and in full, unless it says otherwise
-(§6.3). Implementations state conformance against a spec version, never
-against "the spec" in the abstract.
+**Version 0.2 — DRAFT.** 2026-12-04. This document supersedes SPEC v0.1
+(2026-11-30) in full. Claims that cited "SPEC v0.1" still refer to that
+text; new claims should cite v0.2. This document is a draft: it pins what
+the repository already pins, and labels the rest as in progress.
+Implementations state conformance against a spec version, never against
+"the spec" in the abstract.
+
+Changes from v0.1 are status and assumption wording only — no model rule
+in §§3–5 is silently weakened. In particular: the Phase 0 first slices
+(`Sbpf/` ALU64, memory regions, straight-line programs) and the
+`oracle/` harness versus `solana-sbpf` have merged (PR #7); the credit
+example's transfer-conservation theorems have landed; the ten-app PoC
+library is in `Poc/`; and proved properties are described as
+**formally verified under documented assumptions**. The credit package
+is kernel-checked with zero `sorry`, but `#print axioms` on its memory
+theorems includes lean-svm `bv_decide` native-SAT-certificate axioms
+(see examples/credit/README.md). The root `Poc`, `Sbpf`, and `proofs`
+libraries audit to only `propext` / `Classical.choice` / `Quot.sound`.
 
 ## 1. Purpose and scope
 
@@ -19,11 +32,15 @@ language conforms by meeting the same bars, not by resembling the Lean code.
 
 ### 1.1 Honest scoping
 
-- This repository's own Phase 0 semantics (ROADMAP.md) are **not yet
-  merged**. The roadmap's rule applies to this spec: if it isn't merged, it
-  isn't claimed. Until Phase 0 lands, the labelled reference semantics are
-  upstream's `SbpfSem`, pinned in §6.2 — used as the reference, never passed
-  off as this repo's own.
+- This repository's own Phase 0 **first slices** have merged: the ALU64
+  family, the memory-region model, and straight-line program encoding
+  live in `Sbpf/` (ROADMAP.md Phase 0). The rest of Phase 0 — ALU32,
+  shifts/bitwise, jumps, and loads/stores over region contents — is not
+  yet merged, and is not claimed. The roadmap's rule still applies: if it
+  isn't merged, it isn't claimed. For instruction families not yet in
+  `Sbpf/`, and for JIT semantics-agreement (Phase 3), the labelled
+  reference remains upstream's `SbpfSem`, pinned in §6.2 — used as the
+  reference, never passed off as this repo's own.
 - The model is a **one-invocation model** (docs/EVAL-SUMMARY.md): a single
   program invocation over its input accounts. Cross-program invocation as a
   modelled behaviour, the accounts database, and consensus are out of scope
@@ -208,11 +225,15 @@ upstream commit `f98c548`, after the pinned commit above).
 ### 6.3 Worked example and versioning
 
 - `examples/credit/` is the worked verified example: conservation
-  (`outstanding + redeemed = paidIn`, preserved by issue and redeem) and
-  no-double-redeem (a used receipt rejects with error 6001, state
-  untouched) proved kernel-checked with zero `sorry`; compiled to a
-  7,640-byte sBPF ELF and validated end-to-end in LiteSVM, at the scope
-  stated in §3.4.
+  (`outstanding + redeemed = paidIn`, preserved by issue, redeem, and
+  transfer) and no-double-redeem (a used receipt rejects with error 6001,
+  state untouched), kernel-checked with zero `sorry` and formally
+  verified under documented assumptions. Those assumptions include the
+  lean-svm `readU64`/`writeU64` lemmas, which are proved with `bv_decide`
+  and therefore contribute its auxiliary native-SAT-certificate axioms
+  (`#print axioms`; see examples/credit/README.md). The program compiles
+  to a 7,640-byte sBPF ELF and is validated end-to-end in LiteSVM, at the
+  scope stated in §3.4.
 - Spec versions supersede explicitly. An implementation or claim cites its
   version (e.g. "targets SPEC v0.1"); when a section's status changes
   (§8), the change ships in a new version, not as a silent edit to this
@@ -242,11 +263,11 @@ no merge.
 
 | Area | State | Traceable to |
 | --- | --- | --- |
-| Machine state & instruction decoding | in progress | ROADMAP.md Phase 0 (not yet merged) |
-| Instruction semantics | in progress — ALU64 first | issue #1; ROADMAP.md Phase 0 |
-| Memory regions & bounds | in progress | issue #2; ROADMAP.md Phase 0 |
+| Machine state & instruction decoding | partial — 11 registers, PC, region layout, and 64-bit encoding for the straight-line fragment | `Sbpf/Program.lean`, `Sbpf/Memory.lean`; ROADMAP.md Phase 0 |
+| Instruction semantics | in progress — ALU64 ADD/SUB/MUL/DIV/MOD landed (37 theorems); ALU32, shifts/bitwise, jumps, loads/stores not yet | issue #1 (closed); `Sbpf/Alu64.lean`; ROADMAP.md Phase 0 |
+| Memory regions & bounds | first slice landed — program / stack / heap / input, 15 bounds theorems; loads/stores over region contents next | issue #2 (closed); `Sbpf/Memory.lean` |
 | Account model | partial — one-invocation model, exercised by the worked example; CPI / accounts DB out of scope | docs/EVAL-SUMMARY.md; examples/credit/README.md |
 | Syscall surface | planned | ROADMAP.md; boundary theorems exist in the JIT reference only (§3.5) |
-| Differential oracle | in progress — JIT harness merged, AGREE on Counter; the general LiteSVM oracle is Phase 1 | jit/difftest/RESULTS.md; ROADMAP.md Phase 1 |
+| Differential oracle | in progress — `oracle/` vs `solana-sbpf` 0.13.1, 4,200 / 4,200 equal at the recorded run; JIT Counter AGREE; LiteSVM-deployed ELFs next | oracle/RESULTS.md; jit/difftest/RESULTS.md; issue #3; ROADMAP.md Phase 1 |
 | JIT track | pinned reference, evaluated | jit/PINNED.md; docs/JIT-EVAL.md |
-| Verified examples | credit merged; counter and AMM planned | examples/credit/; ROADMAP.md Phase 2 |
+| Verified examples | credit merged, including transfer conservation; ten-app PoC library in `Poc/` (formally verified under documented assumptions); a counter example is still planned | examples/credit/; `Poc/`; ROADMAP.md Phase 2 |

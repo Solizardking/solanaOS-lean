@@ -25,6 +25,14 @@ lean_lib Sbpf where
 lean_exe «sbpf-oracle» where
   root := `Sbpf.OracleMain
 
+/-- End-to-end dark-pool corollaries, composed from `Poc.DarkPool`.
+    These used to be checked only with `lake env lean`; they are now a
+    default `lake build` target so the three theorems are kernel-checked
+    with the rest of the verified core. -/
+@[default_target]
+lean_lib «proofs» where
+  globs := #[.submodules `proofs]
+
 lean_exe «poc-perps» where
   root := `Poc.Perps
   supportInterpreter := true

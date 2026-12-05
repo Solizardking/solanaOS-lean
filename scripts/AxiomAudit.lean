@@ -10,7 +10,7 @@
 import Lean
 open Lean Elab Command
 
-def auditRoots : List Name := [`Poc, `Sbpf]
+def auditRoots : List Name := [`Poc, `Sbpf, `proofs]
 
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
