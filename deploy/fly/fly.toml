@@ -1,0 +1,38 @@
+# Fly app for the solanaOS-lean PoC static site (deploy/Dockerfile + Caddy).
+# Plan-only until approved: do not `fly apps create`, allocate IPs, or deploy.
+#
+#   fly deploy . --config deploy/fly/fly.toml --ha=false
+#
+# Target org: 8 Bit (slug: personal). App name reserved here as musebook-lean-poc.
+# No dedicated IPv4 (HTTP only). Scale to zero when idle.
+app = "musebook-lean-poc"
+primary_region = "iad"
+
+[build]
+  dockerfile = "deploy/Dockerfile"
+  [build.args]
+    VERIFY = "0"
+
+[env]
+  SITE_ADDRESS = ":80"
+
+[http_service]
+  internal_port = 80
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.http_options]
+    idle_timeout = 60
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
