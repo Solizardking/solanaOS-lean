@@ -1,0 +1,15 @@
+[package]
+name = "sbpf-diff"
+version = "0.1.0"
+edition = "2021"
+description = "solana-lean differential oracle (issue #3), Rust side: runs Lean-generated sBPF instruction streams in the solana-sbpf interpreter (the VM LiteSVM and Agave execute) and compares r0-r9 with the Lean semantics."
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+# Pinned exactly: the semantics in Sbpf/Alu64.lean are transcribed from this version.
+solana-sbpf = { version = "=0.13.1", default-features = false }
+
+[[bin]]
+name = "sbpf-diff"
+path = "src/main.rs"

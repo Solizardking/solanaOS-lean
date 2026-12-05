@@ -1,0 +1,178 @@
+# CI (issue #6): lake build + tests + zero-sorry gate on every PR and every
+# push to main. Toolchain comes from ./lean-toolchain (leanprover/lean4:v4.36.0).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Explicit bash => `-eo pipefail`, so `lake build | tee` fails when lake does.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: lake build · tests · sorry/axiom gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fails fast, before any build, if a sorry / admit / native_decide /
+      # axiom appears in code outside explicitly-marked scratch files.
+      - name: Zero-sorry gate (source)
+        run: python3 scripts/check-sorry.py
+
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache .lake build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ hashFiles('Poc/**/*.lean', 'Sbpf/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      - name: lake build (bare default targets)
+        run: lake build 2>&1 | tee build.log
+
+      # Belt and braces: the kernel's own report.
+      - name: No "declaration uses 'sorry'" in the build log
+        run: '! grep -n "declaration uses .sorry." build.log'
+
+      - name: Axiom audit (every theorem on propext / Classical.choice / Quot.sound only)
+        run: scripts/check-axioms.sh
+
+      - name: Test suite (demos + oracle self-test)
+        run: scripts/test.sh
+
+  oracle:
+    name: differential oracle (Lean vs solana-sbpf)
+    runs-on: ubuntu-latest
+    needs: core
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache .lake build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ hashFiles('Poc/**/*.lean', 'Sbpf/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            oracle/sbpf-diff/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('oracle/sbpf-diff/Cargo.lock') }}
+      - name: Run oracle (fails on any divergence)
+        run: oracle/run.sh 500 ${{ github.run_number }}
+      - name: Upload divergences, if any
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-regressions
+          path: oracle/regressions/
+
+  credit:
+    name: examples/credit against pinned lean-svm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache examples/credit/.lake
+        uses: actions/cache@v4
+        with:
+          path: examples/credit/.lake
+          key: credit-lake-${{ runner.os }}-${{ hashFiles('examples/credit/lake-manifest.json', 'examples/credit/lean-toolchain') }}-${{ hashFiles('examples/credit/*.lean') }}
+          restore-keys: |
+            credit-lake-${{ runner.os }}-${{ hashFiles('examples/credit/lake-manifest.json', 'examples/credit/lean-toolchain') }}-
+      - name: lake build (credit)
+        working-directory: examples/credit
+        run: lake build 2>&1 | tee build.log
+      - name: No "declaration uses 'sorry'" (credit)
+        working-directory: examples/credit
+        run: '! grep -n "declaration uses .sorry." build.log'
+
+  client:
+    name: lean-solana-client (pinned) build + smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The client repo is private: with a LEAN_SOLANA_CLIENT_TOKEN secret
+      # (read access) the job builds the pin; without one it is skipped with
+      # a notice rather than failing (e.g. PRs from forks).
+      - name: Configure read access to the client repo
+        env:
+          TOKEN: ${{ secrets.LEAN_SOLANA_CLIENT_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            git config --global url."https://x-access-token:${TOKEN}@github.com/Solizardking/lean-solana-client".insteadOf "https://github.com/Solizardking/lean-solana-client"
+          fi
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache client build
+        uses: actions/cache@v4
+        with:
+          path: client/.deps/lean-solana-client/.lake
+          key: client-lake-${{ runner.os }}-${{ hashFiles('client/fetch.sh') }}
+      - name: Fetch pin, build lsc, run the SHA-2 smoke suite
+        env:
+          CLIENT_FETCH_OPTIONAL: "1"
+        run: scripts/build-client.sh --smoke

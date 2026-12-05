@@ -32,10 +32,15 @@ Every Solana transaction you'll ever ship runs on the SVM — and today that mac
 Early and open. What exists today:
 
 - **Roadmap** — [ROADMAP.md](ROADMAP.md): semantics skeleton → differential oracle → verified programs → JIT verification track → validator integration spikes
-- **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`) and no-double-redeem theorems, validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
+- **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`, preserved by issue, redeem and transfer), total-supply preservation across transfer, and no-double-redeem theorems — built as its own package against lean-svm pinned at `0b534f9d` — validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
 - **Evaluation notes** — [docs/EVAL-SUMMARY.md](docs/EVAL-SUMMARY.md): what we measured building Lean SVM code on real hardware — build times, ELF parity with upstream examples, and the honest limits (Nat→u64 lowering, model scope)
 - **Specification** — [SPEC.md](SPEC.md): SPEC v0.1 (draft) — the normative model, the conformance bar, and the proof bar for building a conforming client against this repo's semantics
 - **A ten-app proven PoC library** — [`Poc/`](Poc/) + [`poc/`](poc/): ten Solana applications modeled in pure Lean with kernel-checked theorems and runnable demos (233 theorems across the theorem-bearing modules, zero `sorry`, every demo green) — the showcase is below
+- **The sBPF semantics core, first slices** — [`Sbpf/`](Sbpf/): the ALU64 family (ADD/SUB/MUL/DIV/MOD, both forms) with 37 unit theorems at u64 word size, and the memory-region model (program / stack / heap / input) with 15 bounds theorems — see [below](#the-sbpf-semantics-core)
+- **A running differential oracle** — [`oracle/`](oracle/): Lean-generated instruction streams executed in the Lean semantics and in the `solana-sbpf` 0.13.1 interpreter, compared register-for-register, minimized on divergence — currently 100% equal on 4,200 cases ([RESULTS.md](oracle/RESULTS.md))
+- **The Lean client, wired in** — [`client/`](client/): [lean-solana-client](https://github.com/Solizardking/lean-solana-client) pinned at master `415781b`, fetched and built as its own Lake package by `scripts/build-client.sh` — see [docs/CLIENT.md](docs/CLIENT.md)
+- **CI on every PR** — [`.github/workflows/ci.yml`](.github/workflows/ci.yml): `lake build`, demos, a zero-`sorry` gate, a kernel-level axiom audit, the oracle, the credit example against pinned lean-svm, and the pinned client's smoke build
+- **A glossary** — [docs/GLOSSARY.md](docs/GLOSSARY.md): Agave / sBPF terms mapped to the Lean definitions, and Lean terms in plain language
 
 ## The ten PoCs — proven Solana apps in pure Lean
 
@@ -56,9 +61,34 @@ Ten applications, each one a Lean module in [`Poc/`](Poc/), a runnable demo, a s
 
 The RWA registry (AAPL, NVDA, TSLA, SPY, QQQ — real mints, real supply) also feeds the fleet's market snapshot API: [clawdcompute.us/api/market-snapshot](https://clawdcompute.us/api/market-snapshot).
 
+## The sBPF semantics core
+
+Roadmap Phase 0, landing in [`Sbpf/`](Sbpf/) — part of the default `lake build`, zero `sorry`, and every theorem audited down to Lean's three standard axioms (`scripts/check-axioms.sh`). Semantics are transcribed from `solana-sbpf` 0.13.1 (SBPF v0/v1) and the module headers quote the Rust they model.
+
+| Module | What it defines | Proofs |
+| --- | --- | --- |
+| [`Sbpf/Alu64.lean`](Sbpf/Alu64.lean) | ADD/SUB/MUL/DIV/MOD, register + immediate forms; sign-extended `imm`; division by zero faults in both forms (runtime `DivideByZero`, verifier `DivisionByZero`); `dst : Fin 10` so `r10` is never written | 37 theorems + 16 concrete execution tests — e.g. `add_sub_cancel64`, `div_mul_add_mod64` (Euclid at u64, no overflow), `mod_lt64`, `sext32_eq_zero_iff`, `exec_preserves_r10`, `exec_frame`, `exec_div_reg_faults_iff`, `opcodes_match_sbpf` |
+| [`Sbpf/Memory.lean`](Sbpf/Memory.lean) | The four regions at `MM_*_START`, region selection by the upper 32 bits, the `vm_to_host` bounds/permission check as `translate` | 15 theorems + 22 boundary tests (first/last byte, one past the end, straddles, unmapped) — `regions_disjoint`, `translate_ok_inside`, `translate_no_cross_region`, `translate_no_wrap`, `translate_inside_or_faults`, `translate_ok_of_inside`, `store_program_faults`, `naive_u64_check_unsound` (the wraparound corner a u64-only check gets wrong) |
+| [`Sbpf/Program.lean`](Sbpf/Program.lean) | Straight-line programs (`lddw`, `mov64`, ALU64, `exit`), the VM entry state, byte-exact encode/decode | 6 kernel-checked examples, incl. the oracle's first regression |
+| [`Sbpf/Oracle.lean`](Sbpf/Oracle.lean), [`Sbpf/OracleMain.lean`](Sbpf/OracleMain.lean) | Random + structured stream generators; the `sbpf-oracle` executable | exercised by [`oracle/`](oracle/) |
+
+Honest scope: ALU32, shifts, bitwise ops, jumps, calls, syscalls, loads/stores over memory contents, stack-frame gaps and SBPF v2+ are not modelled yet — each module header says what it does not cover.
+
+## Repository layout and builds
+
+| Path | Build | What |
+| --- | --- | --- |
+| `Poc/`, `Sbpf/` | `lake build` (root, zero external deps) | the PoC library and the sBPF semantics core |
+| `examples/credit/` | `cd examples/credit && lake build` | the credit example, against `aeyakovenko/lean-svm` @ `0b534f9d` |
+| `client/` | `scripts/build-client.sh [--smoke]` | lean-solana-client at a pinned commit (`lsc`, crypto, QUIC/TLS, TPU, gossip, voting) — [docs/CLIENT.md](docs/CLIENT.md) |
+| `oracle/` | `oracle/run.sh [N] [SEED]` | the differential oracle (Lean + Rust) |
+| `jit/`, `lattices/` | `jit/fetch.sh`, `lattices/fetch.sh` | pinned-upstream study tracks |
+
+Checks you can run locally, same as CI: `scripts/check-sorry.py` (no `sorry` / `admit` / `native_decide` / `axiom` in code outside marked scratch files), `scripts/check-axioms.sh` (kernel-level: every theorem in `Poc`/`Sbpf` uses only `propext`, `Classical.choice`, `Quot.sound`), `scripts/test.sh` (every demo + the oracle self-test).
+
 ## Onboarding: how our Lean client was built — and how it works
 
-This repo doesn't start from zero. It grows out of [**lean-solana-client**](https://github.com/Solizardking/lean-solana-client), a working Solana client written in pure Lean 4 — built as a phase-by-phase answer to [toly's challenge](https://x.com/toly/status/2125996862952083828): *"A lean Solana client would be easy to build if you build your own no-dependencies Lean ⇒ machine compiler and just use a raw low-level futex for IPC."* So that's what got built. If you're new, this is the fastest way to understand the stack this repo extends:
+This repo doesn't start from zero. It grows out of [**lean-solana-client**](https://github.com/Solizardking/lean-solana-client) — now pinned and built from [`client/`](client/) ([docs/CLIENT.md](docs/CLIENT.md)) — a working Solana client written in pure Lean 4 — built as a phase-by-phase answer to [toly's challenge](https://x.com/toly/status/2125996862952083828): *"A lean Solana client would be easy to build if you build your own no-dependencies Lean ⇒ machine compiler and just use a raw low-level futex for IPC."* So that's what got built. If you're new, this is the fastest way to understand the stack this repo extends:
 
 **`lsc` — a Lean ⇒ x86-64 compiler, written in Lean.** Lean is used only as a frontend (elaboration). Everything after the IR is Lean code in the repo: an effect checker that threads explicit sequencing tokens through LCNF + IR, an IR-level inliner, a linear-scan register allocator, an x86-64 encoder, and a static ELF writer (R-X text, RW bss). No C compiler, no `lean -c`, no libc, no assembler in the output path — the binaries are static, no-libc ELFs (the ping-pong binary is 28 KB).
 
@@ -111,7 +141,7 @@ This repo is the community coordination and implementation home for the VM rewri
 ## Join in
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) — toolchain is pinned to `leanprover/lean4:v4.36.0`.
-2. Pick an issue. The seeded issues include `good first issue` items (instruction semantics, memory-region bounds, glossary) that need no prior Lean proof experience beyond the basics.
+2. Pick an issue. The first seeded issues (ALU64 semantics, memory-region bounds, the oracle harness, credit transfer conservation, the glossary, CI) now have landed work in `Sbpf/`, `oracle/`, `examples/credit/`, `docs/GLOSSARY.md` and `.github/workflows/` — the natural next steps are the instruction families the model doesn't cover yet (ALU32, shifts/bitwise, jumps, loads/stores), each with oracle coverage.
 3. Open a PR. Rules that matter: no `sorry` in the verified core, theorems named for what they state, and claims sized to what the proof actually covers.
 
 **Your work is tracked and credited.** Every merged PR is recorded in the [contribution log](docs/CONTRIBUTION-LOG.md) and rolled up into [CONTRIBUTORS.md](CONTRIBUTORS.md) — proofs, semantics, tests, docs, infra, and substantive review all count. The PR template carries the contribution-record section; maintainers append it at merge time. No entry, no merge.
