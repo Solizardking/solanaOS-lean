@@ -83,6 +83,7 @@ Honest scope: ALU32, shifts, bitwise ops, jumps, calls, syscalls, loads/stores o
 | `client/` | `scripts/build-client.sh [--smoke]` | lean-solana-client at a pinned commit (`lsc`, crypto, QUIC/TLS, TPU, gossip, voting) — [docs/CLIENT.md](docs/CLIENT.md) |
 | `oracle/` | `oracle/run.sh [N] [SEED]` | the differential oracle (Lean + Rust) |
 | `jit/`, `lattices/` | `jit/fetch.sh`, `lattices/fetch.sh` | pinned-upstream study tracks |
+| `packages/kit/` | `cd packages/kit && pnpm install && pnpm check` | **SolanaOS kit** (`@musebook/solanaos-kit`, unpublished): Solana Kit plugins for the Lean prover/verifier, Clef proof checks, gossip and vote-loop status, and this repo's tooling. Read-only/devnet by default. See [packages/kit/README.md](packages/kit/README.md) |
 
 Checks you can run locally, same as CI: `scripts/check-sorry.py` (no `sorry` / `admit` / `native_decide` / `axiom` in code outside marked scratch files), `scripts/check-axioms.sh` (kernel-level: every theorem in `Poc`/`Sbpf` uses only `propext`, `Classical.choice`, `Quot.sound`), `scripts/test.sh` (every demo + the oracle self-test).
 

@@ -23,3 +23,8 @@ client/.deps/
 # Hosting
 .wrangler/
 deploy/.env
+
+# SolanaOS kit (packages/kit)
+packages/kit/node_modules/
+packages/kit/dist/
+packages/kit/.pack/
