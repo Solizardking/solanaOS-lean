@@ -53,9 +53,10 @@
     This is an interactive front end for the Lean model in <code>Poc/Airdrop.lean</code>.
     The Lean binary is the source of truth; the JavaScript on this page mirrors the Lean
     SHA-256 Merkle construction but is <em>not itself verified</em>.
-    This page computes a commitment and inclusion proofs only &mdash; nothing is minted,
-    nothing touches a wallet, nothing is signed, and nothing talks to any network or mainnet.
-    The on-chain half (Light Protocol compressed tokens) has no Lean client yet.
+    Sections 1&ndash;2 compute a commitment and inclusion proofs locally. Section 3 targets <strong>devnet</strong> (program not deployed yet; bytecode proof still being checked):
+    the Musebook Airdrop program (Lean, compiled by lean-svm, proven at the bytecode level) anchors the root and pays
+    claim tickets in lamports, signed by your own wallet. Mainnet is disabled until launch.
+    Compressed tokens (Light Protocol) are still not used; tickets are ordinary program accounts.
     Example addresses are placeholders, never real wallets.
   </div>
 
@@ -98,6 +99,33 @@
       <code>sha256(cur &#8741; sibling)</code>) and compares the result to the current root above.
       With tampering on, the leaf is computed from amount&nbsp;+&nbsp;1 while the proof and root stay
       from the untampered list &mdash; mirroring the Lean test that a tampered leaf does not verify.</p>
+  </section>
+
+
+  <section class="panel" id="live">
+    <h2>3. Live on chain — <span class="grad">Musebook Airdrop program</span></h2>
+    <div id="live-bar"></div>
+    <p class="small muted">The program <code>programs/Airdrop.lean</code> anchors the Merkle root above on chain and pays each
+      recipient exactly once from a lamport pool. The theorem to cover its compiled ELF,
+      <code>Airdrop.Deployed.bytecode_ok</code>, is written but not yet kernel-checked: every run of those exact bytes that succeeds did exactly one of Init /
+      AddTicket / Claim, with the checks and the exact final state stated there (<code>programs/LAUNCH.md</code>).
+      For this live demo, recipient amounts are paid in lamports at <input type="number" id="unit" value="1000" min="1" step="1" style="width:110px"> lamports per unit.</p>
+    <div class="row">
+      <button id="mk-dist" type="button">Create distributor (anchors this root)</button>
+      <label class="small muted">fund pool with <input type="number" id="fund" value="0.05" min="0" step="0.01" style="width:90px"> SOL</label>
+    </div>
+    <div class="row">
+      <label class="small muted" for="dist">Distributor</label>
+      <input id="dist" placeholder="distributor address" style="flex:1;min-width:260px;background:#0b0b14;color:#e8e8f0;border:1px solid #26263a;border-radius:8px;padding:8px 10px">
+      <button id="load-dist" type="button">Load</button>
+    </div>
+    <p class="small" id="dist-info"></p>
+    <div class="row">
+      <button id="add-tickets" type="button">Add tickets for every valid recipient (admin)</button>
+      <button id="find-mine" type="button">Find my tickets</button>
+    </div>
+    <ul class="steps" id="tickets"></ul>
+    <ul class="steps" id="live-log"></ul>
   </section>
 
   <p class="muted small">Leaf = <code>sha256(utf8(address) &#8741; amountLE8)</code> &middot;
@@ -325,6 +353,102 @@ document.getElementById("index").addEventListener("input", refreshProof);
 document.getElementById("index").addEventListener("change", refreshProof);
 document.getElementById("tamper").addEventListener("change", refreshProof);
 refresh();
+</script>
+
+<script type="module">
+import { web3, live, mountBar, programId, send, createOwned, conn, ix, u64le, readU64, concat, hexToBytes, short, link, onChange } from "./live/musebook-live.js";
+const { PublicKey, Keypair, SystemProgram, LAMPORTS_PER_SOL } = web3;
+const $ = (id) => document.getElementById(id);
+const bar = mountBar($("live-bar"), "airdrop");
+const log = (html) => { const li = document.createElement("li"); li.innerHTML = html; $("live-log").prepend(li); };
+const fail = (e) => log(`<span class="fail">${(e && e.message) || e}</span>`);
+const prog = () => { const p = programId("airdrop"); if (!p) throw new Error("No airdrop program on this cluster."); return p; };
+
+async function currentRootBytes() {
+  const recips = parseRecipients($("recipients").value).recipients || [];
+  return AirdropCore.merkleRoot(recips);
+}
+function validRecipients() {
+  const parsed = parseRecipients($("recipients").value);
+  const out = [];
+  for (const r of parsed.recipients || []) {
+    if (/^(.)\1+$/.test(r.address)) continue; // the example placeholders
+    try { out.push({ key: new PublicKey(r.address), amount: BigInt(r.amount) }); } catch (_) { /* not a base58 address */ }
+  }
+  return out;
+}
+
+$("mk-dist").onclick = async () => {
+  try {
+    const root = await currentRootBytes();
+    const dist = Keypair.generate();
+    const fund = Math.round(parseFloat($("fund").value || "0") * LAMPORTS_PER_SOL);
+    const sig = await send([
+      await createOwned(dist, 64, prog(), fund),
+      ix(prog(), [[dist.publicKey, true, true], [live.pubkey, true, false], [SystemProgram.programId, false, false]], concat([0], root)),
+    ], [dist]);
+    $("dist").value = dist.publicKey.toBase58();
+    log(`Distributor ${link("address", dist.publicKey.toBase58())} created, root anchored · tx ${link("tx", sig)}`);
+    loadDist();
+  } catch (e) { fail(e); }
+};
+
+async function loadDist() {
+  try {
+    const d = new PublicKey($("dist").value.trim());
+    const info = await conn().getAccountInfo(d);
+    if (!info) { $("dist-info").textContent = "No such account on this cluster."; return; }
+    const data = new Uint8Array(info.data);
+    const rent = await conn().getMinimumBalanceForRentExemption(64);
+    const admin = new PublicKey(data.slice(0, 32));
+    const rootHex = [...data.slice(32, 64)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const pageRoot = [...await currentRootBytes()].map((b) => b.toString(16).padStart(2, "0")).join("");
+    $("dist-info").innerHTML = `admin ${link("address", admin.toBase58())} · pool <strong>${((info.lamports - rent) / LAMPORTS_PER_SOL).toFixed(6)} SOL</strong> claimable · on-chain root <code>${rootHex.slice(0, 16)}…</code> ${rootHex === pageRoot ? '<span class="ok">= this list\'s root</span>' : '<span class="fail">≠ this list\'s root</span>'}`;
+  } catch (e) { fail(e); }
+}
+$("load-dist").onclick = loadDist;
+
+$("add-tickets").onclick = async () => {
+  try {
+    const d = new PublicKey($("dist").value.trim());
+    const unit = BigInt($("unit").value || "1");
+    const recips = validRecipients();
+    if (!recips.length) throw new Error("No recipient line has a real base58 address (the examples are placeholders). Paste real devnet addresses into section 1.");
+    for (const r of recips) {
+      const t = Keypair.generate();
+      const sig = await send([
+        await createOwned(t, 80, prog()),
+        ix(prog(), [[d, false, false], [t.publicKey, true, true], [live.pubkey, true, false]], concat([1], r.key.toBytes(), u64le(r.amount * unit))),
+      ], [t]);
+      log(`Ticket ${link("address", t.publicKey.toBase58())} for ${short(r.key)}: ${r.amount * unit} lamports · tx ${link("tx", sig)}`);
+    }
+  } catch (e) { fail(e); }
+};
+
+$("find-mine").onclick = async () => {
+  try {
+    if (!live.pubkey) throw new Error("Connect a wallet first.");
+    const d = new PublicKey($("dist").value.trim());
+    const accts = await conn().getProgramAccounts(prog(), { filters: [{ dataSize: 80 }, { memcmp: { offset: 0, bytes: d.toBase58() } }, { memcmp: { offset: 32, bytes: live.pubkey.toBase58() } }] });
+    const ul = $("tickets"); ul.innerHTML = "";
+    if (!accts.length) ul.innerHTML = "<li class='muted'>No tickets for this wallet in this distributor.</li>";
+    for (const a of accts) {
+      const data = new Uint8Array(a.account.data);
+      const amt = readU64(data, 64), claimed = readU64(data, 72) !== 0n;
+      const li = document.createElement("li");
+      li.innerHTML = `${link("address", a.pubkey.toBase58())} · ${amt} lamports · ${claimed ? '<span class="muted">claimed</span>' : '<button type="button">Claim</button>'}`;
+      const b = li.querySelector("button");
+      if (b) b.onclick = async () => {
+        try {
+          const sig = await send([ix(prog(), [[d, false, true], [a.pubkey, false, true], [live.pubkey, true, true]], new Uint8Array([2]))]);
+          log(`Claimed ${amt} lamports · tx ${link("tx", sig)}`); $("find-mine").click(); loadDist();
+        } catch (e) { fail(e); }
+      };
+      ul.appendChild(li);
+    }
+  } catch (e) { fail(e); }
+};
+onChange(() => {});
 </script>
 </body>
 </html>

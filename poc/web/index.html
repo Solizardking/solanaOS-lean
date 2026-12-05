@@ -56,6 +56,14 @@
     cross-check them against the binaries yourself.
   </div>
 
+  <div class="honesty" style="border-color:#14F195">
+    <strong>Devnet (deploy pending):</strong> <a href="airdrop.html#live" style="color:#14F195">Airdrop</a> and
+    <a href="ptoken.html#live" style="color:#14F195">p-token</a> are backed by real Musebook programs written in Lean,
+    compiled to sBPF by lean-svm. Their bytecode-level proofs are still being checked and they are not deployed yet (programs/LAUNCH.md). Connect a wallet
+    on those pages to sign real devnet transactions. Mainnet is shown but disabled until launch; AMM and swap stay
+    simulated until their CPI proofs land; perps stay a paper desk.
+  </div>
+
   <div class="grid">
     <a class="card" href="perps.html">
       <h2>Perps paper desk</h2>
@@ -71,7 +79,7 @@
       to the Lean/Python PoCs). Settlement is a shape-check stub — stated on the page.</p>
     </a>
     <a class="card" href="airdrop.html">
-      <h2>Compressed airdrop</h2>
+      <h2>Compressed airdrop <span class="tag">devnet, deploy pending</span></h2>
       <p>Edit a recipient list, compute its SHA-256 Merkle root in the browser,
       generate and verify inclusion proofs — and flip the tamper switch to watch
       verification fail. Canonical example matches the Lean root
@@ -114,7 +122,7 @@
       and a Backpack cross-venue quote gate — proven in
       <code>Poc/Rwa.lean</code>. Model only; SAMPLE prices; no live execution.</p>
     <a class="card" href="ptoken.html">
-      <h2>p-token <span class="tag">48 theorems proven</span></h2>
+      <h2>p-token <span class="tag">48 theorems proven</span> <span class="tag">devnet, deploy pending</span></h2>
       <p>Anza's Pinocchio rewrite of SPL Token (SIMD-0266), modeled in
       <code>Poc/PToken.lean</code>: the full core instruction set plus
       batch, withdraw-excess-lamports and unwrap — supply conservation,
