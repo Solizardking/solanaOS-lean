@@ -19,6 +19,6 @@ Format: `YYYY-MM-DD · @contributor · area · what landed · link`
 
 - 2026-12-02 · @Solizardking · proofs · AMM CPI-isolation slice published (tenth PoC): `Poc/AmmCpi.lean` — `transferChecked` CPI ownership isolation for the AMM, adapted from aeyakovenko/lean-svm Milestone 3 (`LeanSVM/Verify/Cpi.lean` @ f57d3edc, credited in poc/README.md §4b); 37 theorems, zero `sorry`, demo 21/21 PASS; theorem total now 233 across the theorem-bearing modules · https://github.com/Solizardking/solanaOS-lean/tree/main/Poc/AmmCpi.lean
 
-- 2026-12-04 · @Solizardking · infra / docs · health check after PR #7: `proofs/` is a default `lake build` target (three dark-pool corollaries kernel-checked with the core); axiom audit covers `proofs` as well as `Poc` and `Sbpf`; SPEC bumped to v0.2 so the status table matches landed Phase 0/1 work; README theorem count corrected (AMM 7→6, 233→232); ROADMAP / CLIENT stale "nine-app" and "until Phase 0 lands" wording fixed · (this PR)
+- 2026-12-04 · @Solizardking · infra / docs · health check after PR #7: `proofs/` is a default `lake build` target (three dark-pool corollaries kernel-checked with the core); axiom audit covers `proofs` as well as `Poc` and `Sbpf`; SPEC bumped to v0.2 so the status table matches landed Phase 0/1 work; README theorem count corrected (AMM 7→6, 233→232); ROADMAP / CLIENT stale "nine-app" and "until Phase 0 lands" wording fixed · https://github.com/Solizardking/solanaOS-lean/pull/8
 
 <!-- New entries go directly above this line, newest first. -->
