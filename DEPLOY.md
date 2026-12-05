@@ -87,3 +87,24 @@ The container serves plain HTTP on :80 (`SITE_ADDRESS=:80`) and Lightsail termin
 - The Lean verify stage's commands were run on exactly the files the Dockerfile copies: zero-sorry gate OK, `lake build` green, axiom audit (578 theorems, standard axioms only), 10 demos + oracle selftest PASS (about 25 s on 8 cores, about 3 GB peak RSS across parallel Lean jobs).
 - The Dockerfile passes `hadolint` (only the unpinned-apt and untagged-`FROM` style warnings). **The image itself was not built**: there is no Docker on the machine this was prepared on. Build it once (`docker compose build`) before relying on it.
 - The `hcloud` and `aws` scripts were checked for syntax and `plan` output only. Nothing was created on any cloud.
+
+## 4. Fly.io (new 8 Bit org)
+
+This is the hosting contract for moving the PoC static site onto the new Fly
+org, alongside the prover and the gossip client. Nothing in this section
+creates apps, volumes, IPs, or DNS records; deploy only after review.
+
+```bash
+# from the repo root, after the musebook-lean-poc app exists in org 8 Bit
+fly deploy . --config deploy/fly/fly.toml --ha=false
+```
+
+- App name: `musebook-lean-poc`
+- Image: existing `deploy/Dockerfile` (Caddy, `VERIFY=0` by default)
+- Machine: `shared-cpu-1x` 256MB, `auto_stop_machines = "stop"`, `min_machines_running = 0`
+- HTTP only (Fly terminates TLS). No dedicated IPv4 (~$0.15/mo idle rootfs; ~$2.19/mo if left running).
+- Intended public names (not changed by this PR): `https://lean.clawdcompute.us` and, later, a Cloudflare path route for `https://clawdcompute.us/lean/*` so the current Cloudflare copy can be cut over without moving the rest of clawdcompute.us.
+- No secrets. Optional `VERIFY=1` build arg re-runs the Lean gate during the image build (~4 GB RAM at build time).
+
+See `deploy/fly/fly.toml`.
+
