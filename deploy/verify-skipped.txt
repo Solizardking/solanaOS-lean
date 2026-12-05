@@ -1,0 +1,3 @@
+Lean verification was skipped for this image (built with --build-arg VERIFY=0).
+Run `scripts/check-sorry.py && lake build && scripts/check-axioms.sh && scripts/test.sh`
+in the repository, or rebuild the image with VERIFY=1, to produce a transcript.

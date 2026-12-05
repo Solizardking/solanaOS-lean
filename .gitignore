@@ -19,3 +19,7 @@ oracle/.work/
 
 # lean-solana-client: pinned checkout (client/fetch.sh)
 client/.deps/
+
+# Hosting
+.wrangler/
+deploy/.env

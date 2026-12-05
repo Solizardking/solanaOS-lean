@@ -1,0 +1,49 @@
+# Caddy config for the PoC static site.
+#
+# SITE_ADDRESS picks the mode:
+#   example.com   -> Caddy gets and renews a Let's Encrypt cert itself (needs
+#                    DNS A/AAAA -> this host and ports 80+443 open). Hetzner.
+#   :80           -> plain HTTP, no TLS. Use behind something that terminates
+#                    TLS (AWS Lightsail container endpoint) or for local runs.
+{
+	# Prometheus/metrics and the admin API are not needed in a static container.
+	admin off
+}
+
+{$SITE_ADDRESS::80} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# Load-balancer / uptime probe.
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# Mirror the production URL layout (clawdcompute.us/lean/poc/<app>) so the
+	# links in README.md work unchanged on a self-hosted copy.
+	@prefixed path /lean/poc /lean/poc/*
+	uri @prefixed strip_prefix /lean/poc
+
+	# /perps -> perps.html, / -> index.html
+	try_files {path} {path}.html {path}/index.html
+	file_server
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+# Internal-only listener (not published) for the container HEALTHCHECK, so the
+# check works whatever SITE_ADDRESS is.
+:8081 {
+	bind 127.0.0.1
+	respond /healthz "ok" 200
+}
