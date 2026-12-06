@@ -4,9 +4,9 @@ Scenario: upstream `Examples.Counter` (compiled by pinned lean-svm) executed
 on a counter account holding **41** with instruction **Increment (op 1)**.
 Expected observable: exit 0, `r0 = 0`, counter post-state **42**.
 
-- Date (UTC): 2026-11-29T22:02:22Z
+- Date (UTC): 2026-12-06T19:38:34Z
 - Host: Linux 7.0.0-44-generic x86_64
-- Pins: lean-svm @ 0b534f9df7dbb53c39579a1c89f827b26ae20e42 · lean-svm-jit @ e87de67ea11e88ba068924e11eb03000abfa1251
+- Pins: lean-svm @ f0de151ed2fea5da2008f1e67fd3383d6a499d3d · lean-svm-jit @ e87de67ea11e88ba068924e11eb03000abfa1251
 - Counter ELF: 1256 bytes
 
 Semantics reference: upstream's `SbpfSem` (the JIT's own source semantics) —
