@@ -9,7 +9,7 @@ successor note.
 
 | Repo | Pin | Date | Why this pin |
 | --- | --- | --- | --- |
-| [aeyakovenko/lean-svm](https://github.com/aeyakovenko/lean-svm) | `0b534f9df7dbb53c39579a1c89f827b26ae20e42` | 2026-11-28 | The Lean → sBPF v3 compiler our examples are written against; the credit example's stated provenance. Toolchain `leanprover/lean4:v4.36.0`, zero dependencies, Apache-2.0 (`LICENSE` in repo). |
+| [aeyakovenko/lean-svm](https://github.com/aeyakovenko/lean-svm) | `f0de151ed2fea5da2008f1e67fd3383d6a499d3d` | 2026-12-06 | The Lean → sBPF v3 compiler our examples are written against; the credit example's stated provenance. Toolchain `leanprover/lean4:v4.36.0`, zero dependencies, Apache-2.0 (`LICENSE` in repo). Bumped 2026-12-06 from `0b534f9d` (2026-11-28; 32 commits) with the conformance + difftest re-run recorded in [docs/LEANSVM-PIN-BUMP-2026-12-06.md](../docs/LEANSVM-PIN-BUMP-2026-12-06.md). |
 | [aeyakovenko/lean-svm-jit](https://github.com/aeyakovenko/lean-svm-jit) | `e87de67ea11e88ba068924e11eb03000abfa1251` | 2026-11-29 | First day of publication (7 commits, all 2026-11-29): verified sBPF v0..v3 → x86-64 JIT in Lean 4, self-compiled `libleansvm_jit.so`, zero-dependency Rust LiteSVM drop-in. Toolchain `leanprover/lean4:v4.36.0`, zero Lean dependencies. |
 
 ## Why a pinned reference + fetch script, not a submodule or a Lake dependency
@@ -37,6 +37,6 @@ successor note.
 ## Layout after `fetch.sh`
 
 ```
-jit/.deps/lean-svm/       @ 0b534f9d  (compiler; produces the test ELFs)
+jit/.deps/lean-svm/       @ f0de151e  (compiler; produces the test ELFs)
 jit/.deps/lean-svm-jit/   @ e87de67e  (JIT + semantics + Rust engine)
 ```

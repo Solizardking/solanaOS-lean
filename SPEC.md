@@ -213,7 +213,7 @@ deliberate, recorded events with a conformance + difftest re-run.
 
 | Repo | Pin | Role |
 | --- | --- | --- |
-| `aeyakovenko/lean-svm` | `0b534f9df7dbb53c39579a1c89f827b26ae20e42` | Lean → sBPF v3 compiler the examples are written against |
+| `aeyakovenko/lean-svm` | `f0de151ed2fea5da2008f1e67fd3383d6a499d3d` | Lean → sBPF v3 compiler the examples are written against |
 | `aeyakovenko/lean-svm-jit` | `e87de67ea11e88ba068924e11eb03000abfa1251` | Verified sBPF v0..v3 → x86-64 JIT; source of the reference semantics |
 
 Both are the work of Anatoly Yakovenko, credited here as upstream author;

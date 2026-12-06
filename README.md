@@ -32,7 +32,7 @@ Every Solana transaction you'll ever ship runs on the SVM — and today that mac
 Early and open. What exists today:
 
 - **Roadmap** — [ROADMAP.md](ROADMAP.md): semantics skeleton → differential oracle → verified programs → JIT verification track → validator integration spikes
-- **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`, preserved by issue, redeem and transfer), total-supply preservation across transfer, and no-double-redeem theorems — built as its own package against lean-svm pinned at `0b534f9d` — validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
+- **A worked example** — [examples/credit](examples/credit/): an SPL-backed credit-token program written in the Lean model, with kernel-checked conservation (`outstanding + redeemed = paidIn`, preserved by issue, redeem and transfer), total-supply preservation across transfer, and no-double-redeem theorems — built as its own package against lean-svm pinned at `f0de151e` — validated end-to-end in LiteSVM (full lifecycle: init → issue → transfer → redeem; a second redeem fails with no state change)
 - **Evaluation notes** — [docs/EVAL-SUMMARY.md](docs/EVAL-SUMMARY.md): what we measured building Lean SVM code on real hardware — build times, ELF parity with upstream examples, and the honest limits (Nat→u64 lowering, model scope)
 - **Specification** — [SPEC.md](SPEC.md): SPEC v0.1 (draft) — the normative model, the conformance bar, and the proof bar for building a conforming client against this repo's semantics
 - **A ten-app PoC library** — [`Poc/`](Poc/) + [`poc/`](poc/): ten Solana applications modeled in pure Lean with kernel-checked theorems, formally verified under documented assumptions, and runnable demos (232 theorems across the theorem-bearing modules: 229 in `Poc/` plus 3 dark-pool corollaries in `proofs/`; zero `sorry`; every demo green) — the showcase is below
@@ -79,7 +79,7 @@ Honest scope: ALU32, shifts, bitwise ops, jumps, calls, syscalls, loads/stores o
 | Path | Build | What |
 | --- | --- | --- |
 | `Poc/`, `Sbpf/` | `lake build` (root, zero external deps) | the PoC library and the sBPF semantics core |
-| `examples/credit/` | `cd examples/credit && lake build` | the credit example, against `aeyakovenko/lean-svm` @ `0b534f9d` |
+| `examples/credit/` | `cd examples/credit && lake build` | the credit example, against `aeyakovenko/lean-svm` @ `f0de151e` |
 | `client/` | `scripts/build-client.sh [--smoke]` | lean-solana-client at a pinned commit (`lsc`, crypto, QUIC/TLS, TPU, gossip, voting) — [docs/CLIENT.md](docs/CLIENT.md) |
 | `oracle/` | `oracle/run.sh [N] [SEED]` | the differential oracle (Lean + Rust) |
 | `jit/`, `lattices/` | `jit/fetch.sh`, `lattices/fetch.sh` | pinned-upstream study tracks |

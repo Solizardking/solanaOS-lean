@@ -22,5 +22,5 @@ fetch() {
   echo "$name @ $sha"
 }
 
-fetch lean-svm     https://github.com/aeyakovenko/lean-svm.git     0b534f9df7dbb53c39579a1c89f827b26ae20e42
+fetch lean-svm     https://github.com/aeyakovenko/lean-svm.git     f0de151ed2fea5da2008f1e67fd3383d6a499d3d
 fetch lean-svm-jit https://github.com/aeyakovenko/lean-svm-jit.git e87de67ea11e88ba068924e11eb03000abfa1251
